@@ -428,6 +428,180 @@ a.disabled {
   pointer-events: none;
 }
 
+/* SHOW ADMIN CONTROLS */
+.shows-flex-container {
+  .show-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .no-shows {
+    font-family: "Archivo Black", serif;
+    color: white;
+    text-align: center;
+    opacity: 0.7;
+  }
+}
+
+.admin-btn {
+  font-family: "Archivo Black", serif;
+  cursor: pointer;
+  background-color: #000;
+  color: #fff;
+  border: 2px solid #fff;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.8rem;
+  transition: background-color 0.2s, color 0.2s;
+
+  &:hover {
+    background-color: $color1;
+    border-color: $color1;
+  }
+
+  &.delete:hover {
+    background-color: #c0392b;
+    border-color: #c0392b;
+  }
+
+  &.primary {
+    background-color: $color1;
+    border-color: $color1;
+
+    &:hover {
+      background-color: #fff;
+      color: #000;
+      border-color: #fff;
+    }
+  }
+
+  &.add-show {
+    align-self: center;
+    margin-top: 0.5rem;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+}
+
+/* HIDDEN ADMIN LOCK */
+.admin-lock {
+  position: fixed;
+  bottom: 14px;
+  right: 14px;
+  z-index: 2000;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: #fff;
+  opacity: 0.12;
+  cursor: pointer;
+  transition: opacity 0.25s ease, color 0.25s ease, transform 0.15s ease;
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  &:hover {
+    opacity: 0.55;
+  }
+
+  &.unlocked {
+    opacity: 0.35;
+  }
+
+  &.is-admin {
+    color: $color1;
+    opacity: 0.6;
+  }
+
+  &:active {
+    transform: scale(0.92);
+  }
+}
+
+/* SHOW EDITOR MODAL */
+.editor-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.editor-modal {
+  width: 100%;
+  max-width: 420px;
+  background: $color3;
+  border: 2px solid #fff;
+  box-shadow: 6px 6px 0 #fff;
+  padding: 1.5rem;
+  color: #fff;
+
+  h2 {
+    font-family: "Archivo Black", serif;
+    margin: 0 0 1rem;
+    font-size: 1.3rem;
+  }
+
+  label {
+    display: block;
+    font-family: "Archivo Black", serif;
+    font-size: 0.8rem;
+    margin-bottom: 1rem;
+
+    &.checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+  }
+
+  input[type="text"],
+  input[type="url"],
+  input[type="date"] {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 0.35rem;
+    padding: 0.6rem;
+    background: #000;
+    color: #fff;
+    border: 2px solid #fff;
+    font-family: inherit;
+  }
+
+  input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    flex-shrink: 0;
+  }
+
+  .editor-error {
+    color: #ff7a6b;
+    font-size: 0.8rem;
+    margin: 0 0 1rem;
+  }
+
+  .editor-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+}
+
 /* MERCH SECTION */
 .merch-grid {
   display: grid;

@@ -246,17 +246,45 @@
   </div>
   <div class="section-content color-block color3">
     <div class="shows-flex-container">
-      <div class="show-item">
+      <div class="show-item" *ngFor="let show of shows$ | async">
         <div class="show-info">
-          <div class="show-name">Martyrs'</div>
-          <div class="show-date">10/17/25</div>
+          <div class="show-name">{{ show.name }}</div>
+          <div class="show-date">{{ formatShowDate(show.date) }}</div>
         </div>
-        <a class="disabled" href=""
-          ><button [disabled]="true" class="ticket-button">
-            Tickets soon
-          </button></a
-        >
+        <div class="show-actions">
+          <a
+            *ngIf="show.ticketsAvailable && show.ticketUrl"
+            [href]="show.ticketUrl"
+            target="_blank"
+            ><button class="ticket-button">Tickets</button></a
+          >
+          <a *ngIf="!show.ticketsAvailable || !show.ticketUrl" class="disabled" href=""
+            ><button [disabled]="true" class="ticket-button">
+              Tickets soon
+            </button></a
+          >
+          <ng-container *ngIf="isAdmin$ | async">
+            <button class="admin-btn" (click)="openEditShow(show)" title="Edit show">
+              Edit
+            </button>
+            <button class="admin-btn delete" (click)="deleteShow(show)" title="Delete show">
+              Delete
+            </button>
+          </ng-container>
+        </div>
       </div>
+
+      <div class="no-shows" *ngIf="(shows$ | async)?.length === 0">
+        No upcoming shows right now — check back soon.
+      </div>
+
+      <button
+        *ngIf="isAdmin$ | async"
+        class="admin-btn add-show"
+        (click)="openAddShow()"
+      >
+        + Add show
+      </button>
     </div>
   </div>
 </section>
@@ -435,3 +463,89 @@
     </div>
   </div>
 </section>
+
+<!-- HIDDEN ADMIN LOCK (bottom-left, semi-transparent) -->
+<ng-container *ngIf="{ user: user$ | async, admin: isAdmin$ | async } as auth">
+  <button
+    type="button"
+    class="admin-lock"
+    [class.unlocked]="auth.user"
+    [class.is-admin]="auth.admin"
+    (click)="onLockClick(!!auth.user)"
+    [title]="
+      auth.user
+        ? (auth.admin ? 'Signed in as admin — click to sign out' : 'Signed in (not an admin) — click to sign out')
+        : 'Admin login'
+    "
+    aria-label="Admin login"
+  >
+    <svg
+      *ngIf="!auth.user"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+    </svg>
+    <svg
+      *ngIf="auth.user"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+      <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+    </svg>
+  </button>
+</ng-container>
+
+<!-- SHOW EDITOR MODAL (admins only) -->
+<div class="editor-overlay" *ngIf="editorOpen" (click)="closeEditor()">
+  <div class="editor-modal" (click)="$event.stopPropagation()">
+    <h2>{{ draft.id ? 'Edit show' : 'Add show' }}</h2>
+
+    <label>
+      Name
+      <input type="text" [(ngModel)]="draft.name" placeholder="Venue / show name" />
+    </label>
+
+    <label>
+      Date
+      <input type="date" [(ngModel)]="draft.date" />
+    </label>
+
+    <label>
+      Ticket URL
+      <input
+        type="url"
+        [(ngModel)]="draft.ticketUrl"
+        placeholder="https://..."
+      />
+    </label>
+
+    <label class="checkbox-row">
+      <input type="checkbox" [(ngModel)]="draft.ticketsAvailable" />
+      Tickets available (show a working “Tickets” button)
+    </label>
+
+    <p class="editor-error" *ngIf="editorError">{{ editorError }}</p>
+
+    <div class="editor-buttons">
+      <button class="admin-btn" (click)="closeEditor()" [disabled]="editorSaving">
+        Cancel
+      </button>
+      <button class="admin-btn primary" (click)="saveShow()" [disabled]="editorSaving">
+        {{ editorSaving ? 'Saving…' : 'Save' }}
+      </button>
+    </div>
+  </div>
+</div>

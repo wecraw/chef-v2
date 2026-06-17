@@ -1,0 +1,30 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // True when the request comes from a signed-in user whose (verified) email
+    // is present as a document in the `admins` collection.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
+    }
+
+    // Shows are publicly readable (the site is public) but only admins may write.
+    match /shows/{showId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // The admin allowlist is managed out-of-band (gcloud / server creds) and is
+    // never writable by clients. A signed-in user may read ONLY their own entry
+    // (doc id == their email) so the app can check its own admin status; this
+    // does not let anyone enumerate or see other admins.
+    match /admins/{email} {
+      allow read: if request.auth != null
+        && request.auth.token.email == email;
+      allow write: if false;
+    }
+  }
+}

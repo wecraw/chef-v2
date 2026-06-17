@@ -1,10 +1,13 @@
-import { Component, HostListener, ElementRef, ViewChild } from '@angular/core';
+import { Component, HostListener, ElementRef, ViewChild, inject } from '@angular/core';
 import { MarqueeFullscreenComponent } from './marquee-fullscreen/marquee-fullscreen.component';
 import { MarqueeComponent } from './marquee/marquee.component';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { NgTiltModule } from '@geometricpanda/angular-tilt';
 import { chefNames } from './chefNames';
 import { WeatherComponent } from './weather/weather.component';
+import { AuthService } from './services/auth.service';
+import { Show, ShowsService } from './services/shows.service';
 
 @Component({
   selector: 'app-root',
@@ -12,6 +15,7 @@ import { WeatherComponent } from './weather/weather.component';
   imports: [
     MarqueeFullscreenComponent,
     CommonModule,
+    FormsModule,
     NgTiltModule,
     WeatherComponent,
     MarqueeComponent,
@@ -20,6 +24,9 @@ import { WeatherComponent } from './weather/weather.component';
   styleUrl: './app.component.scss',
 })
 export class AppComponent {
+  private authService = inject(AuthService);
+  private showsService = inject(ShowsService);
+
   chefNames = chefNames;
   title = 'chef-frontend';
   showHeader = false;
@@ -28,10 +35,98 @@ export class AppComponent {
   isMobile = false;
   isSocialIconsFaded = false;
 
+  // --- Auth / admin state ---
+  readonly user$ = this.authService.user$;
+  readonly isAdmin$ = this.authService.isAdmin$;
+  readonly shows$ = this.showsService.shows$;
+
+  /** Editor modal state for adding/editing a show. */
+  editorOpen = false;
+  editorSaving = false;
+  editorError = '';
+  draft: Show = this.emptyDraft();
+
   @ViewChild('socialIcons') socialIconsElement!: ElementRef;
 
   ngOnInit() {
     this.checkIfMobile();
+  }
+
+  // --- Admin lock / auth handlers ---
+  async onLockClick(isSignedIn: boolean | null) {
+    if (isSignedIn) {
+      await this.authService.logout();
+    } else {
+      try {
+        await this.authService.loginWithGoogle();
+      } catch {
+        // user closed the popup or auth failed; nothing to do
+      }
+    }
+  }
+
+  // --- Show CRUD UI ---
+  private emptyDraft(): Show {
+    return { name: '', date: '', ticketUrl: '', ticketsAvailable: false };
+  }
+
+  openAddShow() {
+    this.draft = this.emptyDraft();
+    this.editorError = '';
+    this.editorOpen = true;
+  }
+
+  openEditShow(show: Show) {
+    this.draft = { ...show };
+    this.editorError = '';
+    this.editorOpen = true;
+  }
+
+  closeEditor() {
+    this.editorOpen = false;
+  }
+
+  async saveShow() {
+    if (!this.draft.name.trim() || !this.draft.date) {
+      this.editorError = 'Name and date are required.';
+      return;
+    }
+    this.editorSaving = true;
+    this.editorError = '';
+    try {
+      const { id, ...data } = this.draft;
+      data.name = data.name.trim();
+      data.ticketUrl = (data.ticketUrl || '').trim();
+      if (id) {
+        await this.showsService.updateShow(id, data);
+      } else {
+        await this.showsService.addShow(data);
+      }
+      this.editorOpen = false;
+    } catch (e: any) {
+      this.editorError = e?.message ?? 'Failed to save show.';
+    } finally {
+      this.editorSaving = false;
+    }
+  }
+
+  async deleteShow(show: Show) {
+    if (!show.id) return;
+    if (!confirm(`Delete show "${show.name}"?`)) return;
+    try {
+      await this.showsService.deleteShow(show.id);
+    } catch (e: any) {
+      alert(e?.message ?? 'Failed to delete show.');
+    }
+  }
+
+  /** Format an ISO date string (YYYY-MM-DD) as M/D/YY without timezone drift. */
+  formatShowDate(iso: string): string {
+    if (!iso) return '';
+    const parts = iso.split('-');
+    if (parts.length !== 3) return iso;
+    const [y, m, d] = parts;
+    return `${+m}/${+d}/${y.slice(2)}`;
   }
 
   @HostListener('window:resize', ['$event'])
