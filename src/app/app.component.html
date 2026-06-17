@@ -254,8 +254,9 @@
         <div class="show-actions">
           <a
             *ngIf="show.ticketsAvailable && show.ticketUrl"
-            [href]="show.ticketUrl"
+            [href]="normalizeUrl(show.ticketUrl)"
             target="_blank"
+            rel="noopener"
             ><button class="ticket-button">Tickets</button></a
           >
           <a *ngIf="!show.ticketsAvailable || !show.ticketUrl" class="disabled" href=""
@@ -467,6 +468,7 @@
 <!-- HIDDEN ADMIN LOCK (bottom-left, semi-transparent) -->
 <ng-container *ngIf="{ user: user$ | async, admin: isAdmin$ | async } as auth">
   <button
+    *ngIf="!auth.user || auth.admin"
     type="button"
     class="admin-lock"
     [class.unlocked]="auth.user"

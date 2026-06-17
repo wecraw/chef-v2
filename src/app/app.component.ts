@@ -96,7 +96,7 @@ export class AppComponent {
     try {
       const { id, ...data } = this.draft;
       data.name = data.name.trim();
-      data.ticketUrl = (data.ticketUrl || '').trim();
+      data.ticketUrl = this.normalizeUrl(data.ticketUrl);
       if (id) {
         await this.showsService.updateShow(id, data);
       } else {
@@ -118,6 +118,16 @@ export class AppComponent {
     } catch (e: any) {
       alert(e?.message ?? 'Failed to delete show.');
     }
+  }
+
+  /**
+   * Ensure a ticket URL is absolute. A value like "www.google.com" (no scheme)
+   * would otherwise be treated as a path relative to the current site.
+   */
+  normalizeUrl(url: string): string {
+    const trimmed = (url || '').trim();
+    if (!trimmed) return '';
+    return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
   }
 
   /** Format an ISO date string (YYYY-MM-DD) as M/D/YY without timezone drift. */
