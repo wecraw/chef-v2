@@ -46,7 +46,7 @@
       <ul *ngIf="isMobileMenuOpen || !isMobile" [class.open]="isMobileMenuOpen">
         <li><a (click)="scrollToSection('music-header')">Music</a></li>
         <li><a (click)="scrollToSection('live')">Live</a></li>
-        <li><a (click)="scrollToSection('merch')">Merch</a></li>
+        <!-- <li><a (click)="scrollToSection('merch')">Merch</a></li> -->
         <li><a (click)="scrollToSection('about')">About</a></li>
         <li>
           <a (click)="scrollToSection('contact')">Contact</a>
@@ -290,7 +290,7 @@
   </div>
 </section>
 
-<!-- MERCH SECTION -->
+<!-- MERCH SECTION (hidden)
 <section id="merch">
   <div class="section-header merch-header">
     <h1>Merch</h1>
@@ -379,6 +379,7 @@
     </div>
   </div>
 </section>
+-->
 
 <!-- ABOUT SECTION -->
 <section id="about">
