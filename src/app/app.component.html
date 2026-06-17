@@ -462,53 +462,53 @@
         </a>
       </div>
     </div>
+
+    <!-- HIDDEN ADMIN LOCK (bottom-right, in document flow) -->
+    <ng-container *ngIf="{ user: user$ | async, admin: isAdmin$ | async } as auth">
+      <button
+        *ngIf="!auth.user || auth.admin"
+        type="button"
+        class="admin-lock"
+        [class.unlocked]="auth.user"
+        [class.is-admin]="auth.admin"
+        (click)="onLockClick(!!auth.user)"
+        [title]="
+          auth.user
+            ? (auth.admin ? 'Signed in as admin — click to sign out' : 'Signed in (not an admin) — click to sign out')
+            : 'Admin login'
+        "
+        aria-label="Admin login"
+      >
+        <svg
+          *ngIf="!auth.user"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <svg
+          *ngIf="auth.user"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+        </svg>
+      </button>
+    </ng-container>
   </div>
 </section>
-
-<!-- HIDDEN ADMIN LOCK (bottom-left, semi-transparent) -->
-<ng-container *ngIf="{ user: user$ | async, admin: isAdmin$ | async } as auth">
-  <button
-    *ngIf="!auth.user || auth.admin"
-    type="button"
-    class="admin-lock"
-    [class.unlocked]="auth.user"
-    [class.is-admin]="auth.admin"
-    (click)="onLockClick(!!auth.user)"
-    [title]="
-      auth.user
-        ? (auth.admin ? 'Signed in as admin — click to sign out' : 'Signed in (not an admin) — click to sign out')
-        : 'Admin login'
-    "
-    aria-label="Admin login"
-  >
-    <svg
-      *ngIf="!auth.user"
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-    </svg>
-    <svg
-      *ngIf="auth.user"
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-      <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
-    </svg>
-  </button>
-</ng-container>
 
 <!-- SHOW EDITOR MODAL (admins only) -->
 <div class="editor-overlay" *ngIf="editorOpen" (click)="closeEditor()">
