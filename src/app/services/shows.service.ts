@@ -20,6 +20,8 @@ export interface Show {
   date: string;
   ticketUrl: string;
   ticketsAvailable: boolean;
+  /** When true, tickets are sold at the door — replaces the purchase link. */
+  atDoor?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })

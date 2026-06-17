@@ -252,14 +252,18 @@
           <div class="show-date">{{ formatShowDate(show.date) }}</div>
         </div>
         <div class="show-actions">
+          <span *ngIf="show.atDoor" class="door-note">Tickets at the door</span>
           <a
-            *ngIf="show.ticketsAvailable && show.ticketUrl"
+            *ngIf="!show.atDoor && show.ticketsAvailable && show.ticketUrl"
             [href]="normalizeUrl(show.ticketUrl)"
             target="_blank"
             rel="noopener"
             ><button class="ticket-button">Tickets</button></a
           >
-          <a *ngIf="!show.ticketsAvailable || !show.ticketUrl" class="disabled" href=""
+          <a
+            *ngIf="!show.atDoor && (!show.ticketsAvailable || !show.ticketUrl)"
+            class="disabled"
+            href=""
             ><button [disabled]="true" class="ticket-button">
               Tickets soon
             </button></a
@@ -538,6 +542,11 @@
     <label class="checkbox-row">
       <input type="checkbox" [(ngModel)]="draft.ticketsAvailable" />
       Tickets available (show a working “Tickets” button)
+    </label>
+
+    <label class="checkbox-row">
+      <input type="checkbox" [(ngModel)]="draft.atDoor" />
+      Tickets at door (replace the link with “Tickets at the door”)
     </label>
 
     <p class="editor-error" *ngIf="editorError">{{ editorError }}</p>

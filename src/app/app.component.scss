@@ -428,6 +428,17 @@ a.disabled {
   pointer-events: none;
 }
 
+.door-note {
+  min-width: 143px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Archivo Black", serif;
+  text-align: center;
+  color: #fff;
+  padding: 0.75rem 1.5rem;
+}
+
 /* SHOW ADMIN CONTROLS */
 .shows-flex-container {
   .show-actions {

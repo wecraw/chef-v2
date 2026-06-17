@@ -67,7 +67,7 @@ export class AppComponent {
 
   // --- Show CRUD UI ---
   private emptyDraft(): Show {
-    return { name: '', date: '', ticketUrl: '', ticketsAvailable: false };
+    return { name: '', date: '', ticketUrl: '', ticketsAvailable: false, atDoor: false };
   }
 
   openAddShow() {
