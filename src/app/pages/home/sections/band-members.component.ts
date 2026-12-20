@@ -6,14 +6,16 @@ export interface BandMember {
   instagram?: string;
   /** Local copy of their Instagram profile picture (IG CDN links expire). */
   photo: string;
+  /** Which hat from assets/images/toques/, and how it sits. */
+  hat: { style: 'mushroom' | 'tall-band' | 'pleated' | 'slouch'; tilt: number; shift: number };
 }
 
 /** The line-up, left to right. Photos live in assets/images/members/. */
 export const BAND_MEMBERS: BandMember[] = [
-  { name: 'Mike', instagram: 'deats.beats', photo: 'assets/images/members/mike.webp' },
-  { name: 'Shanny', instagram: 'ericshannyhanny', photo: 'assets/images/members/shanny.webp' },
-  { name: 'Trev', instagram: 'tecvor32', photo: 'assets/images/members/trev.webp' },
-  { name: 'Geo', instagram: '_geo_smith_', photo: 'assets/images/members/geo.webp' },
+  { name: 'Mike', instagram: 'deats.beats', photo: 'assets/images/members/mike.webp', hat: { style: 'slouch', tilt: -11, shift: -4 } },
+  { name: 'Shanny', instagram: 'ericshannyhanny', photo: 'assets/images/members/shanny.webp', hat: { style: 'pleated', tilt: 8, shift: 6 } },
+  { name: 'Trev', instagram: 'tecvor32', photo: 'assets/images/members/trev.webp', hat: { style: 'mushroom', tilt: -5, shift: -2 } },
+  { name: 'Geo', instagram: '_geo_smith_', photo: 'assets/images/members/geo.webp', hat: { style: 'tall-band', tilt: 14, shift: 8 } },
 ];
 
 const BAND_INSTAGRAM = 'bandcalledchef';
@@ -35,7 +37,15 @@ const BAND_INSTAGRAM = 'bandcalledchef';
           >
             <span class="portrait">
               <img class="photo" [src]="m.photo" [alt]="m.name" width="160" height="160" loading="lazy" decoding="async" />
-              <img class="toque" src="assets/images/toque.svg" alt="" width="70" height="124" />
+              <img
+                class="toque"
+                [src]="'assets/images/toques/toque-' + m.hat.style + '.svg'"
+                [style.--tilt.deg]="m.hat.tilt"
+                [style.--shift.px]="m.hat.shift"
+                alt=""
+                width="76"
+                height="108"
+              />
             </span>
             <span class="name">{{ m.name }}</span>
             @if (m.instagram) {
@@ -75,7 +85,7 @@ const BAND_INSTAGRAM = 'bandcalledchef';
       display: block;
       width: 112px;
       aspect-ratio: 1;
-      margin-top: 100px; /* headroom for the hat */
+      margin-top: 104px; /* headroom for the hat */
       margin-bottom: 0.4rem;
     }
     .photo {
@@ -92,11 +102,12 @@ const BAND_INSTAGRAM = 'bandcalledchef';
     .toque {
       position: absolute;
       left: 50%;
-      top: -102px;
-      width: 70px;
+      top: -84px;
+      width: 76px;
       height: auto;
-      transform: translateX(-38%) rotate(12deg);
-      transform-origin: 40% 100%;
+      /* Pivot on the middle of the band so each hat rocks on the head. */
+      transform: translateX(calc(-50% + var(--shift, 0px))) rotate(var(--tilt, 0deg));
+      transform-origin: 50% 94%;
       filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.4));
       transition: transform 0.28s cubic-bezier(0.3, 1.6, 0.5, 1);
     }
@@ -112,7 +123,7 @@ const BAND_INSTAGRAM = 'bandcalledchef';
     /* Tip of the hat on hover. */
     .cook:hover .toque,
     .cook:focus-visible .toque {
-      transform: translateX(-38%) translateY(-12px) rotate(-6deg);
+      transform: translateX(calc(-50% + var(--shift, 0px))) translateY(-12px) rotate(calc(var(--tilt, 0deg) * -0.6));
     }
     .cook:hover .photo,
     .cook:focus-visible .photo {
@@ -139,11 +150,11 @@ const BAND_INSTAGRAM = 'bandcalledchef';
       }
       .portrait {
         width: 88px;
-        margin-top: 78px;
+        margin-top: 80px;
       }
       .toque {
-        width: 54px;
-        top: -78px;
+        width: 60px;
+        top: -66px;
       }
     }
   `,

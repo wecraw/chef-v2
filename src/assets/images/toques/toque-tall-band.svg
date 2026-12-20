@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 170" width="120" height="170"><defs>
+<filter id="cloth" x="-10%" y="-10%" width="120%" height="120%">
+ <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/>
+ <feColorMatrix in="n" type="matrix" values="0 0 0 0 .45 0 0 0 0 .43 0 0 0 0 .42 0 0 0 .12 0" result="g"/>
+ <feComposite in="g" in2="SourceGraphic" operator="in" result="t"/>
+ <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="t"/></feMerge>
+</filter>
+<filter id="b1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
+<filter id="b2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="b4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+<linearGradient id="cyl" x1="0" x2="1">
+ <stop offset="0" stop-color="#a9a49e"/><stop offset=".14" stop-color="#d9d6d2"/>
+ <stop offset=".36" stop-color="#ffffff"/><stop offset=".62" stop-color="#f3f2f0"/>
+ <stop offset=".88" stop-color="#cfcbc6"/><stop offset="1" stop-color="#9f9a94"/>
+</linearGradient>
+<linearGradient id="puffshade" x1="0" x2="1">
+ <stop offset="0" stop-color="#6f6a64" stop-opacity=".35"/><stop offset=".2" stop-color="#6f6a64" stop-opacity="0"/>
+ <stop offset=".4" stop-color="#fff" stop-opacity=".2"/><stop offset=".75" stop-color="#6f6a64" stop-opacity=".05"/>
+ <stop offset="1" stop-color="#5a5550" stop-opacity=".4"/>
+</linearGradient>
+<linearGradient id="puffv" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+ <stop offset="1" stop-color="#6f6a64" stop-opacity=".25"/>
+</linearGradient>
+<linearGradient id="pleat" x1="0" x2="1">
+ <stop offset="0" stop-color="#cfcbc5"/><stop offset=".3" stop-color="#f8f7f5"/>
+ <stop offset=".55" stop-color="#ffffff"/><stop offset="1" stop-color="#d6d2cc"/>
+</linearGradient>
+</defs><g filter="url(#cloth)"><path d="M32.0 96.0 Q60.0 104.0 88.0 96.0 L87.0 157.0 Q60.0 165.0 33.0 157.0 Z" fill="url(#cyl)"/>
+<path d="M33.0 155.8 Q60.0 163.8 87.0 155.8" fill="none" stroke="#fff" stroke-width="1.6" opacity=".9"/>
+<path d="M33.0 157.0 Q60.0 165.0 87.0 157.0" fill="none" stroke="#8d8882" stroke-width=".8" opacity=".8"/>
+<clipPath id="bc9632"><path d="M32.0 96.0 Q60.0 104.0 88.0 96.0 L87.0 157.0 Q60.0 165.0 33.0 157.0 Z"/></clipPath>
+<g clip-path="url(#bc9632)"><path d="M28.0 94.0 Q60.0 102.0 92.0 94.0" fill="none" stroke="#5a5550" stroke-width="7" opacity=".35" filter="url(#b2)"/>
+</g><g transform="translate(-0.0,0) skewX(0.00)">
+<clipPath id="p2"><path d="M32.0 100.0 Q21.5 100.0 21.5 83.2 Q19.8 76.0 21.5 68.9 Q16.6 65.8 23.5 65.4 Q25.2 55.9 39.6 53.6 Q40.6 47.9 47.9 51.2 Q60.5 44.6 72.9 51.4 Q79.9 48.7 81.1 53.9 Q93.9 56.4 96.2 64.9 Q104.5 65.5 98.7 69.4 Q100.5 76.3 98.5 83.2 Q98.5 100.0 88.0 100.0 Z"/></clipPath>
+<path d="M32.0 100.0 Q21.5 100.0 21.5 83.2 Q19.8 76.0 21.5 68.9 Q16.6 65.8 23.5 65.4 Q25.2 55.9 39.6 53.6 Q40.6 47.9 47.9 51.2 Q60.5 44.6 72.9 51.4 Q79.9 48.7 81.1 53.9 Q93.9 56.4 96.2 64.9 Q104.5 65.5 98.7 69.4 Q100.5 76.3 98.5 83.2 Q98.5 100.0 88.0 100.0 Z" fill="#f7f6f4"/>
+<g clip-path="url(#p2)">
+<rect x="0" y="44.8" width="120" height="55.2" fill="url(#puffshade)"/>
+<rect x="0" y="44.8" width="120" height="55.2" fill="url(#puffv)"/>
+<path d="M21.5 67.9 Q25.4 84.2 34.0 99.5" fill="none" stroke="#7a756f" stroke-width="2.4" opacity=".3" filter="url(#b1)" stroke-linecap="round"/>
+<path d="M24.7 70.9 Q28.6 84.2 37.0 99.5" fill="none" stroke="#fff" stroke-width="4" opacity=".85" filter="url(#b2)" stroke-linecap="round"/>
+<path d="M23.5 64.4 Q26.2 79.6 33.4 93.8" fill="none" stroke="#7a756f" stroke-width="2.4" opacity=".3" filter="url(#b1)" stroke-linecap="round"/>
+<path d="M26.7 67.4 Q29.4 79.6 36.4 93.8" fill="none" stroke="#fff" stroke-width="4" opacity=".85" filter="url(#b2)" stroke-linecap="round"/>
+<path d="M39.6 52.6 Q42.0 77.8 46.8 102.0" fill="none" stroke="#7a756f" stroke-width="2.4" opacity=".3" filter="url(#b1)" stroke-linecap="round"/>
+<path d="M42.8 55.6 Q45.2 77.8 49.8 102.0" fill="none" stroke="#fff" stroke-width="4" opacity=".85" filter="url(#b2)" stroke-linecap="round"/>
+<path d="M47.9 50.2 Q48.9 72.8 51.5 94.4" fill="none" stroke="#7a756f" stroke-width="2.4" opacity=".3" filter="url(#b1)" stroke-linecap="round"/>
+<path d="M51.1 53.2 Q52.1 72.8 54.5 94.4" fill="none" stroke="#fff" stroke-width="4" opacity=".85" filter="url(#b2)" stroke-linecap="round"/>
+<path d="M72.9 50.4 Q72.1 69.1 69.8 86.8" fill="none" stroke="#7a756f" stroke-width="2.4" opacity=".3" filter="url(#b1)" stroke-linecap="round"/>
+<path d="M76.1 53.4 Q75.3 69.1 72.8 86.8" fill="none" stroke="#fff" stroke-width="4" opacity=".85" filter="url(#b2)" stroke-linecap="round"/>
+<path d="M81.1 52.9 Q78.9 76.1 74.3 98.4" fill="none" stroke="#7a756f" stroke-width="2.4" opacity=".3" filter="url(#b1)" stroke-linecap="round"/>
+<path d="M84.3 55.9 Q82.1 76.1 77.3 98.4" fill="none" stroke="#fff" stroke-width="4" opacity=".85" filter="url(#b2)" stroke-linecap="round"/>
+<path d="M96.2 63.9 Q93.4 79.3 86.4 93.7" fill="none" stroke="#7a756f" stroke-width="2.4" opacity=".3" filter="url(#b1)" stroke-linecap="round"/>
+<path d="M99.4 66.9 Q96.6 79.3 89.4 93.7" fill="none" stroke="#fff" stroke-width="4" opacity=".85" filter="url(#b2)" stroke-linecap="round"/>
+<path d="M98.7 68.4 Q94.3 85.7 85.2 102.0" fill="none" stroke="#7a756f" stroke-width="2.4" opacity=".3" filter="url(#b1)" stroke-linecap="round"/>
+<path d="M101.9 71.4 Q97.5 85.7 88.2 102.0" fill="none" stroke="#fff" stroke-width="4" opacity=".85" filter="url(#b2)" stroke-linecap="round"/>
+<ellipse cx="60.0" cy="102.0" rx="42.0" ry="8" fill="#5f5a55" opacity=".28" filter="url(#b4)"/>
+</g></g></g></svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 170" width="120" height="170"><defs>
+<filter id="cloth" x="-10%" y="-10%" width="120%" height="120%">
+ <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/>
+ <feColorMatrix in="n" type="matrix" values="0 0 0 0 .45 0 0 0 0 .43 0 0 0 0 .42 0 0 0 .12 0" result="g"/>
+ <feComposite in="g" in2="SourceGraphic" operator="in" result="t"/>
+ <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="t"/></feMerge>
+</filter>
+<filter id="b1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
+<filter id="b2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="b4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+<linearGradient id="cyl" x1="0" x2="1">
+ <stop offset="0" stop-color="#a9a49e"/><stop offset=".14" stop-color="#d9d6d2"/>
+ <stop offset=".36" stop-color="#ffffff"/><stop offset=".62" stop-color="#f3f2f0"/>
+ <stop offset=".88" stop-color="#cfcbc6"/><stop offset="1" stop-color="#9f9a94"/>
+</linearGradient>
+<linearGradient id="puffshade" x1="0" x2="1">
+ <stop offset="0" stop-color="#6f6a64" stop-opacity=".35"/><stop offset=".2" stop-color="#6f6a64" stop-opacity="0"/>
+ <stop offset=".4" stop-color="#fff" stop-opacity=".2"/><stop offset=".75" stop-color="#6f6a64" stop-opacity=".05"/>
+ <stop offset="1" stop-color="#5a5550" stop-opacity=".4"/>
+</linearGradient>
+<linearGradient id="puffv" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+ <stop offset="1" stop-color="#6f6a64" stop-opacity=".25"/>
+</linearGradient>
+<linearGradient id="pleat" x1="0" x2="1">
+ <stop offset="0" stop-color="#cfcbc5"/><stop offset=".3" stop-color="#f8f7f5"/>
+ <stop offset=".55" stop-color="#ffffff"/><stop offset="1" stop-color="#d6d2cc"/>
+</linearGradient>
+</defs><g filter="url(#cloth)"><path d="M30.0 128.0 Q60.0 136.0 90.0 128.0 L89.0 157.0 Q60.0 165.0 31.0 157.0 Z" fill="url(#cyl)"/>
+<path d="M31.0 155.8 Q60.0 163.8 89.0 155.8" fill="none" stroke="#fff" stroke-width="1.6" opacity=".9"/>
+<path d="M31.0 157.0 Q60.0 165.0 89.0 157.0" fill="none" stroke="#8d8882" stroke-width=".8" opacity=".8"/>
+<clipPath id="bc12830"><path d="M30.0 128.0 Q60.0 136.0 90.0 128.0 L89.0 157.0 Q60.0 165.0 31.0 157.0 Z"/></clipPath>
+<g clip-path="url(#bc12830)"><path d="M26.0 126.0 Q60.0 134.0 94.0 126.0" fill="none" stroke="#5a5550" stroke-width="7" opacity=".35" filter="url(#b2)"/>
+</g><g transform="translate(-0.0,0) skewX(0.00)">
+<clipPath id="p1"><path d="M30.0 132.0 Q13.9 132.0 13.9 112.3 Q11.8 104.9 13.2 97.4 Q8.1 94.5 14.9 93.7 Q16.0 84.1 30.3 80.4 Q30.6 74.9 38.6 77.2 Q50.1 69.2 65.3 74.2 Q71.7 70.2 74.8 75.5 Q89.5 75.4 95.5 83.8 Q104.5 82.6 100.4 87.8 Q109.5 94.0 107.9 102.4 Q109.4 107.5 106.1 112.3 Q106.1 132.0 90.0 132.0 Z"/></clipPath>
+<path d="M30.0 132.0 Q13.9 132.0 13.9 112.3 Q11.8 104.9 13.2 97.4 Q8.1 94.5 14.9 93.7 Q16.0 84.1 30.3 80.4 Q30.6 74.9 38.6 77.2 Q50.1 69.2 65.3 74.2 Q71.7 70.2 74.8 75.5 Q89.5 75.4 95.5 83.8 Q104.5 82.6 100.4 87.8 Q109.5 94.0 107.9 102.4 Q109.4 107.5 106.1 112.3 Q106.1 132.0 90.0 132.0 Z" fill="#f7f6f4"/>
+<g clip-path="url(#p1)">
+<rect x="0" y="67.8" width="120" height="64.2" fill="url(#puffshade)"/>
+<rect x="0" y="67.8" width="120" height="64.2" fill="url(#puffv)"/>
+<path d="M13.2 96.4 Q17.9 114.4 28.3 131.3" fill="none" stroke="#7a756f" stroke-width="2.4" opacity=".3" filter="url(#b1)" stroke-linecap="round"/>
+<path d="M16.4 99.4 Q21.1 114.4 31.3 131.3" fill="none" stroke="#fff" stroke-width="4" opacity=".85" filter="url(#b2)" stroke-linecap="round"/>
+<path d="M14.9 92.7 Q18.3 109.3 27.1 124.9" fill="none" stroke="#7a756f" stroke-width="2.4" opacity=".3" filter="url(#b1)" stroke-linecap="round"/>
+<path d="M18.1 95.7 Q21.5 109.3 30.1 124.9" fill="none" stroke="#fff" stroke-width="4" opacity=".85" filter="url(#b2)" stroke-linecap="round"/>
+<path d="M30.3 79.4 Q33.8 107.2 40.7 134.0" fill="none" stroke="#7a756f" stroke-width="2.4" opacity=".3" filter="url(#b1)" stroke-linecap="round"/>
+<path d="M33.5 82.4 Q37.0 107.2 43.7 134.0" fill="none" stroke="#fff" stroke-width="4" opacity=".85" filter="url(#b2)" stroke-linecap="round"/>
+<path d="M38.6 76.2 Q40.5 101.3 45.0 125.5" fill="none" stroke="#7a756f" stroke-width="2.4" opacity=".3" filter="url(#b1)" stroke-linecap="round"/>
+<path d="M41.8 79.2 Q43.7 101.3 48.0 125.5" fill="none" stroke="#fff" stroke-width="4" opacity=".85" filter="url(#b2)" stroke-linecap="round"/>
+<path d="M65.3 73.2 Q65.0 95.1 64.0 116.1" fill="none" stroke="#7a756f" stroke-width="2.4" opacity=".3" filter="url(#b1)" stroke-linecap="round"/>
+<path d="M68.5 76.2 Q68.2 95.1 67.0 116.1" fill="none" stroke="#fff" stroke-width="4" opacity=".85" filter="url(#b2)" stroke-linecap="round"/>
+<path d="M74.8 74.5 Q73.3 102.5 70.0 129.6" fill="none" stroke="#7a756f" stroke-width="2.4" opacity=".3" filter="url(#b1)" stroke-linecap="round"/>
+<path d="M78.0 77.5 Q76.5 102.5 73.0 129.6" fill="none" stroke="#fff" stroke-width="4" opacity=".85" filter="url(#b2)" stroke-linecap="round"/>
+<path d="M95.5 82.8 Q92.8 103.3 85.9 122.7" fill="none" stroke="#7a756f" stroke-width="2.4" opacity=".3" filter="url(#b1)" stroke-linecap="round"/>
+<path d="M98.7 85.8 Q96.0 103.3 88.9 122.7" fill="none" stroke="#fff" stroke-width="4" opacity=".85" filter="url(#b2)" stroke-linecap="round"/>
+<path d="M100.4 86.8 Q95.7 110.9 86.2 134.0" fill="none" stroke="#7a756f" stroke-width="2.4" opacity=".3" filter="url(#b1)" stroke-linecap="round"/>
+<path d="M103.6 89.8 Q98.9 110.9 89.2 134.0" fill="none" stroke="#fff" stroke-width="4" opacity=".85" filter="url(#b2)" stroke-linecap="round"/>
+<path d="M107.9 101.4 Q103.7 115.8 93.7 129.3" fill="none" stroke="#7a756f" stroke-width="2.4" opacity=".3" filter="url(#b1)" stroke-linecap="round"/>
+<path d="M111.1 104.4 Q106.9 115.8 96.7 129.3" fill="none" stroke="#fff" stroke-width="4" opacity=".85" filter="url(#b2)" stroke-linecap="round"/>
+<ellipse cx="60.0" cy="134.0" rx="50.4" ry="8" fill="#5f5a55" opacity=".28" filter="url(#b4)"/>
+</g></g></g></svg>
