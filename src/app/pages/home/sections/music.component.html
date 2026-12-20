@@ -1,0 +1,68 @@
+<section id="music" aria-labelledby="music-heading">
+  <div class="section-strip" style="--strip-image: url('/assets/images/live-bg-3.webp')">
+    <h2 id="music-heading">Music</h2>
+  </div>
+
+  <div class="color-block block-cream">
+    <!-- Newest single -->
+    <div class="featured">
+      <!-- Clicking the art also plays; the play button is the accessible control. -->
+      <div
+        class="record"
+        [class.is-current]="player.isCurrent(featured)"
+        [class.is-playing]="player.isCurrent(featured) && player.isPlaying()"
+        (click)="player.toggle(featured)"
+      >
+        <!-- The record slides out of its sleeve, and spins while it plays -->
+        <div class="vinyl" aria-hidden="true">
+          <img class="vinyl-label" [src]="featured.cover" alt="" />
+        </div>
+        <div class="cover">
+          <img [src]="featured.cover" [alt]="featured.title + ' cover art'" />
+        </div>
+      </div>
+      <div class="featured-text">
+        <p class="label">New single · {{ featured.year }}</p>
+        <div class="featured-title">
+          <app-play-button [track]="featured" size="lg"></app-play-button>
+          <h3>{{ featured.title }}</h3>
+        </div>
+        <div class="listen">
+          <span class="label">Full song on</span>
+          <a [href]="featured.spotify" target="_blank" rel="noopener">
+            <img src="assets/spotify.svg" alt="" />Spotify
+          </a>
+          <a [href]="featured.apple" target="_blank" rel="noopener">
+            <img src="assets/icons/applemusic.svg" alt="" />Apple Music
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Every song -->
+    <h3 class="grid-heading label">All songs</h3>
+    <ol class="album-grid">
+      @for (track of tracks; track track.id; let i = $index) {
+        <li class="album-card">
+          <div class="cover" [class.is-current]="player.isCurrent(track)" (click)="player.toggle(track)">
+            <img [src]="track.cover" [alt]="track.title + ' cover art'" loading="lazy" />
+          </div>
+          <div
+            class="album-caption"
+            [class.is-current]="player.isCurrent(track)"
+            [class.is-playing]="player.isCurrent(track) && player.isPlaying()"
+          >
+            <app-play-button [track]="track"></app-play-button>
+            <div class="album-meta">
+              <span class="album-index">{{ (i + 1).toString().padStart(2, '0') }}</span>
+              <span class="album-title">{{ track.title }}</span>
+              <span class="album-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="album-leader" aria-hidden="true"></span>
+              <span class="album-year">{{ track.year }}</span>
+            </div>
+          </div>
+        </li>
+      }
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,59 @@
+<section id="top" class="hero">
+  <!-- Sunburst behind the logo; swells with the music (see hero.component.ts) -->
+  <div class="sunburst" aria-hidden="true"></div>
+  <app-weather class="hero-weather"></app-weather>
+
+  <div class="hero-content">
+    <h1 class="sr-only">C.H.E.F.</h1>
+    <app-chef-logo class="hero-logo" [spread]="isMobile ? 2 : 4"></app-chef-logo>
+
+    <button
+      type="button"
+      class="chef-btn hero-play"
+      [class.on]="player.isOn()"
+      (click)="heroPlay()"
+      [attr.aria-label]="player.isOn() ? 'Pause' : 'Try a sample'"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        @if (player.isOn()) {
+          <path d="M6.5 5h3.5v14H6.5zM14 5h3.5v14H14z" />
+        } @else {
+          <path d="M8 4.5v15l12-7.5z" />
+        }
+      </svg>
+      <span>{{ player.isOn() ? player.current()?.title : 'Try a sample' }}</span>
+    </button>
+
+    <!-- Next show, on a diner guest check torn off the pad and filled in
+         by hand. Same size while loading so nothing jumps. -->
+    <div class="check" [class.loading]="next() === undefined" aria-live="polite">
+      <p class="check-head">
+        <span>Next show</span>
+        <span class="check-no">No. {{ next() ? serial(next()!.date) : '0000' }}</span>
+      </p>
+      @if (next(); as show) {
+        <p class="line"><span class="qty">1</span><span class="item venue">Live at {{ show.name }}</span></p>
+        <p class="line">
+          <span class="qty"></span>
+          <span class="item">
+            {{ marqueeDate(show.date).day }}, {{ marqueeDate(show.date).month }} {{ marqueeDate(show.date).date }}
+          </span>
+          <span class="circled">{{ countdown(show.date) }}</span>
+        </p>
+        <div class="actions">
+          @if (hasTickets(show)) {
+            <a class="tix" [href]="ticketHref(show)" target="_blank" rel="noopener">Get tickets</a>
+          } @else if (show.atDoor) {
+            <span class="door">Tickets at the door</span>
+          }
+          <button type="button" class="cal" (click)="addToCalendar(show)">+ Add to calendar</button>
+        </div>
+      } @else if (next() === null) {
+        <p class="line"><span class="qty">1</span><span class="item venue">Coming soon</span></p>
+        <div class="actions">
+          <a class="tix" [href]="instagramUrl" target="_blank" rel="noopener">Follow &#64;bandcalledchef</a>
+        </div>
+      }
+    </div>
+  </div>
+</section>

@@ -24,7 +24,7 @@ import { Track } from './tracks';
           <div class="progress-fill" [style.transform]="'scaleX(' + player.progress() + ')'"></div>
         </div>
 
-        <button type="button" class="thumb" (click)="player.toggle(t)" [attr.aria-label]="(player.isOn() ? 'Pause ' : 'Play ') + t.title">
+        <button type="button" class="thumb" [class.spinning]="player.isPlaying()" (click)="player.toggle(t)" [attr.aria-label]="(player.isOn() ? 'Pause ' : 'Play ') + t.title">
           <img [src]="t.cover" alt="" />
         </button>
 
@@ -81,12 +81,15 @@ import { Track } from './tracks';
       display: flex;
       align-items: center;
       gap: 0.85rem;
-      padding: 10px 12px;
-      background: #000;
-      color: #fff;
-      border: 2px solid #fff;
-      box-shadow: 6px 6px 0 #ff8200;
-      font-family: 'Archivo Black', sans-serif;
+      padding: 10px 14px 10px 10px;
+      background: rgba(26, 20, 34, 0.86);
+      -webkit-backdrop-filter: blur(16px) saturate(1.4);
+      backdrop-filter: blur(16px) saturate(1.4);
+      color: var(--chef-cream);
+      border: 1px solid rgba(246, 234, 214, 0.16);
+      border-radius: var(--radius-pill);
+      box-shadow: 0 20px 50px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 130, 0, 0.12);
+      font-family: var(--font-display);
       transform: translate(-50%, calc(100% + 40px));
       transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
       overflow: hidden;
@@ -98,13 +101,13 @@ import { Track } from './tracks';
       position: absolute;
       left: 0;
       right: 0;
-      top: 0;
+      bottom: 0;
       height: 3px;
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.08);
     }
     .progress-fill {
       height: 100%;
-      background: #ff8200;
+      background: var(--stripes);
       transform-origin: left;
       transition: transform 0.25s linear;
     }
@@ -118,7 +121,7 @@ import { Track } from './tracks';
     }
     button:focus-visible,
     a:focus-visible {
-      outline: 2px solid #ff8200;
+      outline: 2px solid var(--chef-orange);
       outline-offset: 2px;
     }
     .thumb {
@@ -126,7 +129,26 @@ import { Track } from './tracks';
       width: 46px;
       height: 46px;
     }
+    /* The cover as a little record, turning while it plays */
+    .thumb {
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px rgba(246, 234, 214, 0.25);
+    }
+    .thumb.spinning img {
+      animation: turn 3.6s linear infinite;
+    }
+    @keyframes turn {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .thumb.spinning img {
+        animation: none;
+      }
+    }
     .thumb img {
+      border-radius: 50%;
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -142,8 +164,13 @@ import { Track } from './tracks';
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .sub,
+    .full-label {
+      font-family: var(--font-text);
+      font-weight: 700;
+    }
     .sub {
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       opacity: 0.6;
       margin-top: 2px;
       white-space: nowrap;
@@ -167,17 +194,17 @@ import { Track } from './tracks';
       fill: currentColor;
     }
     .ctrl:hover {
-      color: #ff8200;
+      color: var(--chef-orange);
     }
     .ctrl.play {
       width: 44px;
       height: 44px;
-      background: #fff;
-      color: #000;
+      background: var(--chef-orange);
+      color: var(--chef-black);
     }
     .ctrl.play:hover {
-      background: #ff8200;
-      color: #000;
+      background: var(--chef-cream);
+      color: var(--chef-black);
     }
     .close svg {
       fill: none;
@@ -217,8 +244,8 @@ import { Track } from './tracks';
       .mini-player {
         bottom: 10px;
         width: calc(100% - 20px);
-        padding: 9px 10px 8px;
-        box-shadow: 4px 4px 0 #ff8200;
+        padding: 9px 12px 9px 10px;
+        border-radius: var(--radius-lg);
         display: grid;
         grid-template-columns: 44px minmax(0, 1fr) auto auto;
         grid-template-areas:

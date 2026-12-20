@@ -84,24 +84,28 @@ const RING_C = 2 * Math.PI * RING_R;
       width: var(--disc);
       height: var(--disc);
       border-radius: 50%;
-      background: #fff;
-      color: #000;
-      box-shadow: var(--shadow) var(--shadow) 0 #000;
-      transition: background-color 0.15s, transform 0.1s, box-shadow 0.1s;
+      background: var(--chef-ink);
+      color: var(--chef-cream);
+      box-shadow: 0 6px 14px -6px rgba(26, 20, 34, 0.6);
+      transition: background-color 0.2s, color 0.2s, transform 0.2s, box-shadow 0.25s;
     }
     .play:hover .disc,
     .current .disc {
-      background: #ff8200;
+      background: var(--chef-orange);
+      color: var(--chef-black);
+      box-shadow: 0 8px 22px -6px rgba(255, 130, 0, 0.75);
+    }
+    .play:hover .disc {
+      transform: scale(1.06);
     }
     .play:active .disc {
-      transform: translate(var(--shadow), var(--shadow));
-      box-shadow: 0 0 0 #000;
+      transform: scale(0.94);
     }
     .play:focus-visible {
       outline: none;
     }
     .play:focus-visible .disc {
-      outline: 3px solid #fff;
+      outline: 3px solid var(--chef-orange);
       outline-offset: 5px;
     }
     .icon {
@@ -131,10 +135,10 @@ const RING_C = 2 * Math.PI * RING_R;
       stroke-width: 3;
     }
     .ring .track {
-      stroke: rgba(0, 0, 0, 0.2);
+      stroke: rgba(26, 20, 34, 0.18);
     }
     .ring .fill {
-      stroke: #000;
+      stroke: var(--chef-tomato);
       stroke-linecap: round;
       transition: stroke-dashoffset 0.25s linear;
     }

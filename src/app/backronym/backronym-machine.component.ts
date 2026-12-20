@@ -5,7 +5,7 @@ const LETTERS = ['C', 'H', 'E', 'F'] as const;
 
 /** The four lines from the About section count as official too. */
 const ABOUT_LINES = [
-  "Cuppla' Homies Exchanging Frequencies",
+  'Coupla’ Homies Exchanging Frequencies',
   'Chicago Homegrown Established Funk',
   'Causing Healthy Enjoyable Feelings',
   'Constructing High Energy Fun',
@@ -28,20 +28,12 @@ const OFFICIAL = [...chefNames, ...ABOUT_LINES]
   .filter((w): w is string[] => w !== null);
 const POOLS = LETTERS.map((_, i) => [...new Set(OFFICIAL.map((w) => w[i]))]);
 
-/** Said under a result that isn't one of the band's own. */
-const UNOFFICIAL = [
-  'Unofficial. Still accurate.',
-  'Pending band approval.',
-  'The band can neither confirm nor deny.',
-  'Close enough.',
-  'Certified homegrown.',
-];
+/** How often a spin lands on one of the band's own lines, all four words. */
 const JACKPOT_CHANCE = 0.1;
 
 interface Reel {
   letter: string;
   word: string;
-  locked: boolean;
   /** Words the reel scrolls through on a spin; the last one is where it stops. */
   strip: string[];
 }
@@ -49,9 +41,9 @@ interface Reel {
 const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)];
 
 /**
- * A four-reel slot machine for what C.H.E.F. stands for, built from the
- * band's own list in chefNames.ts. Tap a letter to lock its word, spin the
- * rest. Every so often it lands on one of the band's official ones.
+ * The specials board: what C.H.E.F. stands for today, spun from the
+ * band's own list in chefNames.ts. Every so often it lands on one of the
+ * band's own lines.
  * Runs entirely in the browser.
  */
 @Component({
@@ -59,111 +51,171 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
   standalone: true,
   template: `
     <p class="eyebrow">What does C.H.E.F. stand for?</p>
-    <div class="machine" [class.jackpot]="official && !spinning">
-      <div class="reels">
-        @for (reel of reels; track reel.letter; let i = $index) {
-          <button
-            type="button"
-            class="reel-row"
-            [class.locked]="reel.locked"
-            [attr.aria-pressed]="reel.locked"
-            [attr.aria-label]="'Lock ' + reel.word"
-            (click)="toggleLock(i)"
-          >
-            <span class="initial" aria-hidden="true">{{ reel.letter }}</span>
-            <span class="window" aria-hidden="true">
-              <span class="strip" #strip>
-                @for (word of reel.strip; track $index) {
-                  <span class="word">{{ word.slice(1) }}</span>
-                }
+    <!-- The specials board behind the counter: an oak-framed felt letterboard,
+         the C, H, E and F pressed in orange, the rest in white plastic letters. -->
+    <div class="board">
+      <div class="felt">
+        <p class="board-head" aria-hidden="true">
+          @for (ch of headLetters; track $index) {
+            <span class="ch">{{ ch }}</span>
+          }
+        </p>
+
+        <div class="rows" aria-hidden="true">
+          @for (reel of reels; track reel.letter) {
+            <div class="reel-row">
+              <span class="ch initial">{{ reel.letter }}</span>
+              <span class="window">
+                <span class="strip" #strip>
+                  @for (word of reel.strip; track $index) {
+                    <span class="word">
+                      @for (ch of tail(word); track $index) {
+                        <span class="ch">{{ ch }}</span>
+                      }
+                    </span>
+                  }
+                </span>
               </span>
-            </span>
-            <svg class="lock" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="4" y="11" width="16" height="10" rx="2" />
-              <path [attr.d]="reel.locked ? 'M8 11V7.5a4 4 0 0 1 8 0V11' : 'M8 11V7.5a4 4 0 0 1 7.8-1.2'" />
-            </svg>
-          </button>
-        }
+            </div>
+          }
+        </div>
+
+        <p class="board-foot" aria-hidden="true">Served all day · No substitutions</p>
       </div>
 
-      <div class="actions">
-        <button type="button" class="spin" (click)="spin()" [disabled]="spinning || allLocked">
-          {{ allLocked ? 'All locked' : 'Spin' }}
-        </button>
-        <button type="button" class="share" (click)="share()" [disabled]="spinning">
-          {{ shareLabel }}
-        </button>
-      </div>
-
-      <p class="verdict" [class.official]="official" aria-live="polite">
+      <p class="sr-only" aria-live="polite">
         @if (!spinning) {
-          <span class="sr-only">C.H.E.F.: {{ phrase }}. </span>
-          {{ verdict }}
+          C.H.E.F.: {{ phrase }}.
         }
       </p>
     </div>
-    <p class="hint">Tap a letter to keep its word.</p>
+
+    <div class="controls">
+      <button type="button" class="chef-btn spin" (click)="spin()" [disabled]="spinning">
+        {{ spinning ? 'Changing the board…' : 'New specials' }}
+      </button>
+      <button type="button" class="chef-btn ghost share" (click)="share()" [disabled]="spinning">
+        {{ shareLabel }}
+      </button>
+    </div>
   `,
   styles: `
     :host {
       display: block;
-      max-width: 560px;
+      max-width: 600px;
       margin: 0 auto;
-      font-family: 'Archivo Black', sans-serif;
-      color: #fff;
+      color: var(--chef-ink);
     }
     .eyebrow {
-      margin: 0 0 1rem;
+      margin: 0 0 1.1rem;
+      font-family: var(--font-text);
       font-size: 0.8rem;
-      letter-spacing: 0.08em;
+      font-weight: 800;
+      font-stretch: 118%;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
       text-align: center;
-      opacity: 0.7;
+      color: var(--chef-mustard);
     }
-    .machine {
-      background: #000;
-      border: 2px solid #fff;
-      box-shadow: 6px 6px 0 #ff8200;
-      padding: 1.25rem 1.25rem 1rem;
-      transition: box-shadow 0.3s;
+
+    /* Oak frame */
+    .board {
+      padding: 14px;
+      border-radius: 6px;
+      background:
+        repeating-linear-gradient(
+          180deg,
+          rgba(0, 0, 0, 0) 0 5px,
+          rgba(90, 50, 20, 0.16) 5px 6px,
+          rgba(255, 230, 190, 0.06) 6px 11px
+        ),
+        linear-gradient(135deg, #c99a62, #a8743f 45%, #8a5a2e);
+      box-shadow:
+        0 30px 50px -24px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 235, 200, 0.45),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.3);
     }
-    .machine.jackpot {
-      box-shadow: 6px 6px 0 #fff, 0 0 0 4px #ff8200;
+
+    /* Black ribbed felt; the letters sit in its grooves */
+    .felt {
+      padding: 1.1rem 1.3rem 0.9rem;
+      border-radius: 2px;
+      background: repeating-linear-gradient(180deg, #1d1b20 0 7px, #0c0b0e 7px 9px);
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
     }
-    button {
-      font: inherit;
-      color: inherit;
-      cursor: pointer;
+
+    /* Plastic letters: each one pressed in by hand, so none sit quite level */
+    .ch {
+      display: inline-block;
+      color: #f4f1ea;
+      text-shadow: 0 2px 2px rgba(0, 0, 0, 0.75);
     }
-    button:focus-visible {
-      outline: 2px solid #ff8200;
-      outline-offset: 3px;
+    .ch:nth-child(3n) {
+      translate: 0 1px;
+      rotate: -2deg;
+    }
+    .ch:nth-child(4n + 1) {
+      rotate: 1.5deg;
+    }
+    .ch:nth-child(5n + 2) {
+      translate: 0 -1px;
+    }
+
+    .board-head,
+    .board-foot {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 0;
+      font-family: var(--font-text);
+      font-weight: 700;
+      font-stretch: 85%;
+      text-transform: uppercase;
+      text-align: center;
+    }
+    .board-head {
+      gap: 0.08em;
+      margin-bottom: 0.6rem;
+      font-size: 1.05rem;
+      letter-spacing: 0.06em;
+    }
+    .board-head .ch {
+      min-width: 0.35em;
+      color: var(--chef-mustard);
+    }
+    .board-foot {
+      margin-top: 0.75rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.22em;
+      color: rgba(244, 241, 234, 0.75);
+    }
+
+    /* Fixed width that fits the longest word (12 letters), so the board
+       doesn't shift sideways from one spin to the next */
+    .rows {
+      display: flex;
+      flex-direction: column;
+      width: min(100%, 9em);
+      margin: 0 auto;
+      font-size: 2.3rem;
     }
     .reel-row {
-      --h: 1.3em;
+      --h: 1.2em;
       display: flex;
       align-items: center;
-      gap: 0.14em;
+      gap: 0.06em;
       width: 100%;
-      padding: 0.12em 0;
-      background: none;
-      border: none;
-      font-size: 2.1rem;
-      text-align: left;
+      font-family: var(--font-text);
+      font-weight: 700;
+      font-stretch: 85%;
+      font-size: 1em;
+      line-height: var(--h);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
     .initial {
       flex: none;
-      display: grid;
-      place-items: center;
-      width: var(--h);
-      height: var(--h);
-      background: #fff;
-      color: #000;
-      line-height: 1;
-      transition: background-color 0.15s;
-    }
-    .locked .initial {
-      background: #ff8200;
+      color: var(--chef-orange);
     }
     .window {
       flex: 1;
@@ -177,93 +229,28 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
     }
     .word {
       flex: none;
+      display: flex;
+      gap: 0.06em;
       height: var(--h);
-      line-height: var(--h);
       white-space: nowrap;
     }
-    .lock {
-      flex: none;
-      width: 0.6em;
-      height: 0.6em;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2.2;
-      stroke-linecap: round;
-      opacity: 0;
-      transition: opacity 0.15s;
-    }
-    .reel-row:hover .lock,
-    .reel-row:focus-visible .lock {
-      opacity: 0.45;
-    }
-    .locked .lock {
-      opacity: 1;
-      color: #ff8200;
-    }
-    .actions {
+
+    .controls {
       display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
       gap: 0.75rem;
-      margin-top: 1.1rem;
-    }
-    .spin,
-    .share {
-      padding: 0.75rem 1.25rem;
-      border: 2px solid #fff;
-      font-size: 1rem;
-      transition: background-color 0.15s, color 0.15s, transform 0.1s;
+      margin-top: 1.4rem;
     }
     .spin {
-      flex: 1;
-      background: #ff8200;
-      border-color: #ff8200;
-      color: #000;
+      min-width: 12.5rem;
+      justify-content: center;
     }
-    .spin:hover:not(:disabled) {
-      background: #fff;
-      border-color: #fff;
-    }
-    .share {
-      background: transparent;
-      min-width: 7.5em;
-    }
-    .share:hover:not(:disabled) {
-      background: #fff;
-      color: #000;
-    }
-    .spin:active:not(:disabled),
-    .share:active:not(:disabled) {
-      transform: translate(1px, 1px);
-    }
-    button:disabled {
+    .controls .chef-btn:disabled {
+      opacity: 0.6;
       cursor: default;
-      opacity: 0.55;
     }
-    .verdict {
-      min-height: 1.3em;
-      margin: 0.9rem 0 0;
-      font-size: 0.85rem;
-      text-align: center;
-      opacity: 0.75;
-    }
-    .verdict.official {
-      color: #ff8200;
-      opacity: 1;
-      animation: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4);
-    }
-    @keyframes pop {
-      from {
-        transform: scale(0.6);
-      }
-      to {
-        transform: scale(1);
-      }
-    }
-    .hint {
-      margin: 0.9rem 0 0;
-      font-size: 0.72rem;
-      text-align: center;
-      opacity: 0.5;
-    }
+
     .sr-only {
       position: absolute;
       width: 1px;
@@ -273,15 +260,21 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       white-space: nowrap;
     }
     @media (max-width: 576px) {
-      .machine {
-        padding: 1rem 0.9rem 0.85rem;
-        box-shadow: 4px 4px 0 #ff8200;
+      .board {
+        padding: 10px;
       }
-      .reel-row {
-        font-size: 1.45rem;
+      .felt {
+        padding: 0.9rem 0.8rem 0.75rem;
       }
-      .lock {
-        opacity: 0.25;
+      .board-head {
+        font-size: 0.9rem;
+      }
+      .board-foot {
+        font-size: 0.625rem;
+        letter-spacing: 0.14em;
+      }
+      .rows {
+        font-size: 1.65rem;
       }
     }
   `,
@@ -294,40 +287,34 @@ export class BackronymMachineComponent {
   reels: Reel[] = chefWords('Chicago Homegrown Established Funk')!.map((word, i) => ({
     letter: LETTERS[i],
     word,
-    locked: false,
     strip: [word],
   }));
   spinning = false;
-  official = true;
-  verdict = '★ Official C.H.E.F. ★';
   /** Phones get the share sheet; elsewhere this copies the line. */
   private readonly defaultShareLabel = typeof navigator !== 'undefined' && 'share' in navigator ? 'Share' : 'Copy';
   shareLabel = this.defaultShareLabel;
 
-  get allLocked() {
-    return this.reels.every((r) => r.locked);
+  /** The board's heading, one plastic letter at a time (spaces kept). */
+  readonly headLetters = [...'Today’s specials'];
+
+  /** A word's letters after the first, one plastic letter each. */
+  tail(word: string): string[] {
+    return [...word.slice(1)];
   }
 
   get phrase() {
     return this.reels.map((r) => r.word).join(' ');
   }
 
-  toggleLock(i: number) {
-    if (this.spinning) return;
-    this.reels[i].locked = !this.reels[i].locked;
-  }
-
   async spin() {
-    if (this.spinning || this.allLocked) return;
+    if (this.spinning) return;
     this.spinning = true;
     this.shareLabel = this.defaultShareLabel;
 
-    const noneLocked = this.reels.every((r) => !r.locked);
     const targets =
-      noneLocked && Math.random() < JACKPOT_CHANCE
+      Math.random() < JACKPOT_CHANCE
         ? pick(OFFICIAL)
         : this.reels.map((r, i) => {
-            if (r.locked) return r.word;
             let word = pick(POOLS[i]);
             while (word === r.word && POOLS[i].length > 1) word = pick(POOLS[i]);
             return word;
@@ -338,18 +325,15 @@ export class BackronymMachineComponent {
       // Fill each spinning reel with a run of words ending on its target.
       // Later reels run longer so they stop one after another.
       this.reels.forEach((r, i) => {
-        if (r.locked) return;
         const run = Array.from({ length: 12 + i * 5 }, () => pick(POOLS[i]));
         r.strip = [r.word, ...run, targets[i]];
       });
       this.cdr.detectChanges();
 
       const strips = this.strips.toArray();
-      const animations = this.reels.flatMap((r, i) => {
-        if (r.locked) return [];
+      const animations = this.reels.map((r, i) => {
         const end = ((r.strip.length - 1) / r.strip.length) * 100;
-        return [
-          strips[i].nativeElement.animate(
+        return strips[i].nativeElement.animate(
             [{ transform: 'translateY(0)' }, { transform: `translateY(-${end}%)` }],
             {
               duration: 1000 + i * 380,
@@ -357,8 +341,7 @@ export class BackronymMachineComponent {
               easing: 'cubic-bezier(0.15, 0.75, 0.3, 1.08)',
               fill: 'forwards',
             }
-          ),
-        ];
+          );
       });
       await Promise.all(animations.map((a) => a.finished));
 
@@ -375,9 +358,6 @@ export class BackronymMachineComponent {
       });
     }
 
-    const words = this.reels.map((r) => r.word);
-    this.official = OFFICIAL.some((o) => o.every((w, i) => w === words[i]));
-    this.verdict = this.official ? '★ Official C.H.E.F. ★' : pick(UNOFFICIAL);
     this.spinning = false;
   }
 
