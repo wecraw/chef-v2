@@ -1,1298 +1,177 @@
-/* 
- * Color palette variables 
- * (feel free to import them from a separate _variables.scss if you like)
- */
-$color1: #ff8200;
-$color2: #58a8fb;
-$color3: #1d1b28;
-$color4: #3253ef;
-$color5: #efad4e;
-$color7: rgb(42, 98, 156);
-
-/* Global styles */
-:root {
-  scroll-behavior: smooth;
-}
-
-p {
-  font-family: "Archivo Black", serif;
-}
-
-.marquee-fullscreen {
-  margin-top: -50px;
-  position: absolute;
-  z-index: 999;
-}
-
-/* Fixed header styles */
-header {
-  width: 100%;
+/* HEADER: see-through over the hero, solid once the hero has scrolled past. */
+.site-header {
   position: fixed;
   top: 0;
   left: 0;
-  background-color: transparent;
-  z-index: 999;
-  .header-content {
-    display: flex;
-    justify-content: space-between;
-    padding: 1rem 2rem;
-    min-height: 52px;
-  }
-  .band-logo {
-    width: 100px;
-    height: auto;
-    float: left;
-    cursor: pointer;
-    color: #fff;
-  }
-  nav ul {
-    list-style-type: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    gap: 1.5rem;
-  }
-  nav a {
-    text-decoration: none;
-    color: #fff;
-    font-family: "Archivo Black", serif;
-    transition: color 0.3s;
-    cursor: pointer;
-    &:hover {
-      color: $color1;
-    }
+  right: 0;
+  z-index: 1000;
+  background: transparent;
+  border-bottom: 2px solid transparent;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+
+  &.solid {
+    background: var(--chef-black);
+    border-bottom-color: var(--chef-orange);
   }
 }
 
-.band-logo-lg {
-  width: 400px;
-  margin-left: auto;
-  margin-right: auto;
-  color: #fff;
-}
-
-.music-header {
-  // The logo's extra spectrum bars can reach past the edges on small screens.
-  overflow: hidden;
-}
-
-.hero-content {
+.header-content {
+  display: flex;
   align-items: center;
+  gap: 1.5rem;
+  height: 64px;
+  padding: 0 2rem;
+  box-sizing: border-box;
 }
 
-.hero-play {
-  margin-top: 3rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.7rem;
-  padding: 0.7rem 1.4rem 0.7rem 1rem;
-  font-family: "Archivo Black", sans-serif;
-  font-size: 1.05rem;
-  color: #fff;
-  background: #000;
-  border: 2px solid #fff;
-  box-shadow: 4px 4px 0 #fff;
+.header-logo {
+  width: 92px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--chef-white);
   cursor: pointer;
-  transition: background-color 0.2s, box-shadow 0.2s, transform 0.1s;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s;
 
-  svg {
-    width: 22px;
-    height: 22px;
-    fill: currentColor;
+  &.shown {
+    opacity: 1;
+    visibility: visible;
   }
-  &:hover,
-  &.on {
-    background: $color1;
-    border-color: $color1;
-    box-shadow: 4px 4px 0 #000;
-    color: #000;
-  }
-  &:active {
-    transform: translate(2px, 2px);
-    box-shadow: 2px 2px 0 #000;
+  &:hover {
+    color: var(--chef-orange);
   }
   &:focus-visible {
-    outline: 3px solid #fff;
+    outline: 2px solid var(--chef-orange);
     outline-offset: 4px;
   }
 }
 
-/*
- * Album art. Leave .album and its wrappers unpositioned: the tilt library
- * reads the cover's offsetTop as a page coordinate, so a positioned ancestor
- * throws the tilt angle off. The shadow turns orange on the song playing.
- */
-.album-featured .album,
-.album-grid .album {
-  transition: box-shadow 0.3s;
-  &.is-current {
-    box-shadow: 8px 8px 0 $color1;
-  }
-}
+nav {
+  margin-left: auto;
 
-/* SOCIAL MEDIA ICONS */
-.social-icons {
-  transition: bottom 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
-  &.player-open {
-    bottom: calc(2rem + 84px);
-  }
-  position: fixed;
-  bottom: 2rem;
-  left: 2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  z-index: 1000;
-  padding: 0.5em;
-  border-radius: 10px;
-  background: #00000033;
-  a {
-    display: block;
-    line-height: 0;
-    &:hover {
-      filter: brightness(20%);
-    }
-    img {
-      width: 30px;
-      height: 30px;
-      filter: invert(100%);
-    }
-  }
-}
-
-@media (min-width: 500px) {
-  .section-header {
-    background-attachment: fixed;
-  }
-}
-
-.section-header {
-  position: relative;
-  height: 100vh;
-  max-height: 100vh;
-  width: 100%;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  h1 {
-    font-size: 7em;
+  ul {
+    display: flex;
+    gap: 1.75rem;
     margin: 0;
-    text-transform: uppercase;
-    text-align: center;
-    font-family: "Archivo Black", serif;
-    font-weight: 400;
-    font-style: normal;
-    color: #fff;
-  }
-}
-/* Apply dimming filter to music-header background */
-.music-header {
-  background-image: url("/assets/images/music-bg.webp");
-  position: relative; /* Needed for pseudo-element positioning */
-
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    z-index: 1;
-  }
-
-  /* Ensure content is above the overlay */
-  > * {
-    position: relative;
-    z-index: 2;
-  }
-}
-.albums-header {
-  background-image: url("/assets/images/live-bg-3.webp");
-  position: relative; /* Needed for pseudo-element positioning */
-
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.2);
-    z-index: 1;
-  }
-
-  /* Ensure content is above the overlay */
-  > * {
-    position: relative;
-    z-index: 2;
-  }
-}
-
-.live-header {
-  background-image: url("/assets/images/live-bg-2.webp");
-}
-.merch-header {
-  background-image: url("/assets/images/merch-bg-2.jpg");
-}
-.about-header {
-  background-image: url("/assets/images/about-bg.webp");
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    z-index: 1;
-  }
-  /* Ensure content is above the overlay */
-  > * {
-    position: relative;
-    z-index: 2;
-  }
-}
-.contact-header {
-  background-image: url("/assets/images/contact-bg.webp");
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    z-index: 1;
-  }
-  /* Ensure content is above the overlay */
-  > * {
-    position: relative;
-    z-index: 2;
-  }
-}
-
-/* Color block for section content */
-.color-block {
-  padding: 2rem;
-}
-
-/* Assign each color block to a color from the palette */
-.color1 {
-  background-color: $color1;
-  background: #ff8200
-    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='3' cy='3' r='1'/%3E%3Ccircle cx='9' cy='3' r='1'/%3E%3Ccircle cx='15' cy='3' r='1'/%3E%3Ccircle cx='21' cy='3' r='1'/%3E%3Ccircle cx='27' cy='3' r='1'/%3E%3Ccircle cx='33' cy='3' r='1'/%3E%3Ccircle cx='39' cy='3' r='1'/%3E%3Ccircle cx='45' cy='3' r='1'/%3E%3Ccircle cx='51' cy='3' r='1'/%3E%3Ccircle cx='57' cy='3' r='1'/%3E%3Ccircle cx='3' cy='9' r='1'/%3E%3Ccircle cx='9' cy='9' r='1'/%3E%3Ccircle cx='15' cy='9' r='1'/%3E%3Ccircle cx='21' cy='9' r='1'/%3E%3Ccircle cx='27' cy='9' r='1'/%3E%3Ccircle cx='33' cy='9' r='1'/%3E%3Ccircle cx='39' cy='9' r='1'/%3E%3Ccircle cx='45' cy='9' r='1'/%3E%3Ccircle cx='51' cy='9' r='1'/%3E%3Ccircle cx='57' cy='9' r='1'/%3E%3Ccircle cx='3' cy='15' r='1'/%3E%3Ccircle cx='9' cy='15' r='1'/%3E%3Ccircle cx='15' cy='15' r='1'/%3E%3Ccircle cx='21' cy='15' r='1'/%3E%3Ccircle cx='27' cy='15' r='1'/%3E%3Ccircle cx='33' cy='15' r='1'/%3E%3Ccircle cx='39' cy='15' r='1'/%3E%3Ccircle cx='45' cy='15' r='1'/%3E%3Ccircle cx='51' cy='15' r='1'/%3E%3Ccircle cx='57' cy='15' r='1'/%3E%3Ccircle cx='3' cy='21' r='1'/%3E%3Ccircle cx='9' cy='21' r='1'/%3E%3Ccircle cx='15' cy='21' r='1'/%3E%3Ccircle cx='21' cy='21' r='1'/%3E%3Ccircle cx='27' cy='21' r='1'/%3E%3Ccircle cx='33' cy='21' r='1'/%3E%3Ccircle cx='39' cy='21' r='1'/%3E%3Ccircle cx='45' cy='21' r='1'/%3E%3Ccircle cx='51' cy='21' r='1'/%3E%3Ccircle cx='57' cy='21' r='1'/%3E%3Ccircle cx='3' cy='27' r='1'/%3E%3Ccircle cx='9' cy='27' r='1'/%3E%3Ccircle cx='15' cy='27' r='1'/%3E%3Ccircle cx='21' cy='27' r='1'/%3E%3Ccircle cx='27' cy='27' r='1'/%3E%3Ccircle cx='33' cy='27' r='1'/%3E%3Ccircle cx='39' cy='27' r='1'/%3E%3Ccircle cx='45' cy='27' r='1'/%3E%3Ccircle cx='51' cy='27' r='1'/%3E%3Ccircle cx='57' cy='27' r='1'/%3E%3Ccircle cx='3' cy='33' r='1'/%3E%3Ccircle cx='9' cy='33' r='1'/%3E%3Ccircle cx='15' cy='33' r='1'/%3E%3Ccircle cx='21' cy='33' r='1'/%3E%3Ccircle cx='27' cy='33' r='1'/%3E%3Ccircle cx='33' cy='33' r='1'/%3E%3Ccircle cx='39' cy='33' r='1'/%3E%3Ccircle cx='45' cy='33' r='1'/%3E%3Ccircle cx='51' cy='33' r='1'/%3E%3Ccircle cx='57' cy='33' r='1'/%3E%3Ccircle cx='3' cy='39' r='1'/%3E%3Ccircle cx='9' cy='39' r='1'/%3E%3Ccircle cx='15' cy='39' r='1'/%3E%3Ccircle cx='21' cy='39' r='1'/%3E%3Ccircle cx='27' cy='39' r='1'/%3E%3Ccircle cx='33' cy='39' r='1'/%3E%3Ccircle cx='39' cy='39' r='1'/%3E%3Ccircle cx='45' cy='39' r='1'/%3E%3Ccircle cx='51' cy='39' r='1'/%3E%3Ccircle cx='57' cy='39' r='1'/%3E%3Ccircle cx='3' cy='45' r='1'/%3E%3Ccircle cx='9' cy='45' r='1'/%3E%3Ccircle cx='15' cy='45' r='1'/%3E%3Ccircle cx='21' cy='45' r='1'/%3E%3Ccircle cx='27' cy='45' r='1'/%3E%3Ccircle cx='33' cy='45' r='1'/%3E%3Ccircle cx='39' cy='45' r='1'/%3E%3Ccircle cx='45' cy='45' r='1'/%3E%3Ccircle cx='51' cy='45' r='1'/%3E%3Ccircle cx='57' cy='45' r='1'/%3E%3Ccircle cx='3' cy='51' r='1'/%3E%3Ccircle cx='9' cy='51' r='1'/%3E%3Ccircle cx='15' cy='51' r='1'/%3E%3Ccircle cx='21' cy='51' r='1'/%3E%3Ccircle cx='27' cy='51' r='1'/%3E%3Ccircle cx='33' cy='51' r='1'/%3E%3Ccircle cx='39' cy='51' r='1'/%3E%3Ccircle cx='45' cy='51' r='1'/%3E%3Ccircle cx='51' cy='51' r='1'/%3E%3Ccircle cx='57' cy='51' r='1'/%3E%3Ccircle cx='3' cy='57' r='1'/%3E%3Ccircle cx='9' cy='57' r='1'/%3E%3Ccircle cx='15' cy='57' r='1'/%3E%3Ccircle cx='21' cy='57' r='1'/%3E%3Ccircle cx='27' cy='57' r='1'/%3E%3Ccircle cx='33' cy='57' r='1'/%3E%3Ccircle cx='39' cy='57' r='1'/%3E%3Ccircle cx='45' cy='57' r='1'/%3E%3Ccircle cx='51' cy='57' r='1'/%3E%3Ccircle cx='57' cy='57' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-}
-.color2 {
-  background-color: $color2;
-  background: #58a8fb
-    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpolygon points='0 0 0 4 4 0'/%3E%3Cpolygon points='6 0 6 4 10 0'/%3E%3Cpolygon points='12 0 12 4 16 0'/%3E%3Cpolygon points='18 0 18 4 22 0'/%3E%3Cpolygon points='24 0 24 4 28 0'/%3E%3Cpolygon points='30 0 30 4 34 0'/%3E%3Cpolygon points='36 0 36 4 40 0'/%3E%3Cpolygon points='42 0 42 4 46 0'/%3E%3Cpolygon points='48 0 48 4 52 0'/%3E%3Cpolygon points='54 0 54 4 58 0'/%3E%3Cpolygon points='0 6 0 10 4 6'/%3E%3Cpolygon points='6 6 6 10 10 6'/%3E%3Cpolygon points='12 6 12 10 16 6'/%3E%3Cpolygon points='18 6 18 10 22 6'/%3E%3Cpolygon points='24 6 24 10 28 6'/%3E%3Cpolygon points='30 6 30 10 34 6'/%3E%3Cpolygon points='36 6 36 10 40 6'/%3E%3Cpolygon points='42 6 42 10 46 6'/%3E%3Cpolygon points='48 6 48 10 52 6'/%3E%3Cpolygon points='54 6 54 10 58 6'/%3E%3Cpolygon points='0 12 0 16 4 12'/%3E%3Cpolygon points='6 12 6 16 10 12'/%3E%3Cpolygon points='12 12 12 16 16 12'/%3E%3Cpolygon points='18 12 18 16 22 12'/%3E%3Cpolygon points='24 12 24 16 28 12'/%3E%3Cpolygon points='30 12 30 16 34 12'/%3E%3Cpolygon points='36 12 36 16 40 12'/%3E%3Cpolygon points='42 12 42 16 46 12'/%3E%3Cpolygon points='48 12 48 16 52 12'/%3E%3Cpolygon points='54 12 54 16 58 12'/%3E%3Cpolygon points='0 18 0 22 4 18'/%3E%3Cpolygon points='6 18 6 22 10 18'/%3E%3Cpolygon points='12 18 12 22 16 18'/%3E%3Cpolygon points='18 18 18 22 22 18'/%3E%3Cpolygon points='24 18 24 22 28 18'/%3E%3Cpolygon points='30 18 30 22 34 18'/%3E%3Cpolygon points='36 18 36 22 40 18'/%3E%3Cpolygon points='42 18 42 22 46 18'/%3E%3Cpolygon points='48 18 48 22 52 18'/%3E%3Cpolygon points='54 18 54 22 58 18'/%3E%3Cpolygon points='0 24 0 28 4 24'/%3E%3Cpolygon points='6 24 6 28 10 24'/%3E%3Cpolygon points='12 24 12 28 16 24'/%3E%3Cpolygon points='18 24 18 28 22 24'/%3E%3Cpolygon points='24 24 24 28 28 24'/%3E%3Cpolygon points='30 24 30 28 34 24'/%3E%3Cpolygon points='36 24 36 28 40 24'/%3E%3Cpolygon points='42 24 42 28 46 24'/%3E%3Cpolygon points='48 24 48 28 52 24'/%3E%3Cpolygon points='54 24 54 28 58 24'/%3E%3Cpolygon points='0 30 0 34 4 30'/%3E%3Cpolygon points='6 30 6 34 10 30'/%3E%3Cpolygon points='12 30 12 34 16 30'/%3E%3Cpolygon points='18 30 18 34 22 30'/%3E%3Cpolygon points='24 30 24 34 28 30'/%3E%3Cpolygon points='30 30 30 34 34 30'/%3E%3Cpolygon points='36 30 36 34 40 30'/%3E%3Cpolygon points='42 30 42 34 46 30'/%3E%3Cpolygon points='48 30 48 34 52 30'/%3E%3Cpolygon points='54 30 54 34 58 30'/%3E%3Cpolygon points='0 36 0 40 4 36'/%3E%3Cpolygon points='6 36 6 40 10 36'/%3E%3Cpolygon points='12 36 12 40 16 36'/%3E%3Cpolygon points='18 36 18 40 22 36'/%3E%3Cpolygon points='24 36 24 40 28 36'/%3E%3Cpolygon points='30 36 30 40 34 36'/%3E%3Cpolygon points='36 36 36 40 40 36'/%3E%3Cpolygon points='42 36 42 40 46 36'/%3E%3Cpolygon points='48 36 48 40 52 36'/%3E%3Cpolygon points='54 36 54 40 58 36'/%3E%3Cpolygon points='0 42 0 46 4 42'/%3E%3Cpolygon points='6 42 6 46 10 42'/%3E%3Cpolygon points='12 42 12 46 16 42'/%3E%3Cpolygon points='18 42 18 46 22 42'/%3E%3Cpolygon points='24 42 24 46 28 42'/%3E%3Cpolygon points='30 42 30 46 34 42'/%3E%3Cpolygon points='36 42 36 46 40 42'/%3E%3Cpolygon points='42 42 42 46 46 42'/%3E%3Cpolygon points='48 42 48 46 52 42'/%3E%3Cpolygon points='54 42 54 46 58 42'/%3E%3Cpolygon points='0 48 0 52 4 48'/%3E%3Cpolygon points='6 48 6 52 10 48'/%3E%3Cpolygon points='12 48 12 52 16 48'/%3E%3Cpolygon points='18 48 18 52 22 48'/%3E%3Cpolygon points='24 48 24 52 28 48'/%3E%3Cpolygon points='30 48 30 52 34 48'/%3E%3Cpolygon points='36 48 36 52 40 48'/%3E%3Cpolygon points='42 48 42 52 46 48'/%3E%3Cpolygon points='48 48 48 52 52 48'/%3E%3Cpolygon points='54 48 54 52 58 48'/%3E%3Cpolygon points='0 54 0 58 4 54'/%3E%3Cpolygon points='6 54 6 58 10 54'/%3E%3Cpolygon points='12 54 12 58 16 54'/%3E%3Cpolygon points='18 54 18 58 22 54'/%3E%3Cpolygon points='24 54 24 58 28 54'/%3E%3Cpolygon points='30 54 30 58 34 54'/%3E%3Cpolygon points='36 54 36 58 40 54'/%3E%3Cpolygon points='42 54 42 58 46 54'/%3E%3Cpolygon points='48 54 48 58 52 54'/%3E%3Cpolygon points='54 54 54 58 58 54'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-}
-.color3 {
-  background-color: $color3;
-  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-}
-.color4 {
-  background-color: $color4;
-  background: #3253ef
-    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M0 0l6 6v6H0V0zM12 0l6 6v6H12V0zM24 0l6 6v6H24V0zM36 0l6 6v6H36V0zM48 0l6 6v6H48V0zM0 12l6 6v6H0V12zM12 12l6 6v6H12V12zM24 12l6 6v6H24V12zM36 12l6 6v6H36V12zM48 12l6 6v6H48V12zM0 24l6 6v6H0V24zM12 24l6 6v6H12V24zM24 24l6 6v6H24V24zM36 24l6 6v6H36V24zM48 24l6 6v6H48V24zM0 36l6 6v6H0V36zM12 36l6 6v6H12V36zM24 36l6 6v6H24V36zM36 36l6 6v6H36V36zM48 36l6 6v6H48V36zM0 48l6 6v6H0V48zM12 48l6 6v6H12V48zM24 48l6 6v6H24V48zM36 48l6 6v6H36V48zM48 48l6 6v6H48V48z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-}
-.color5 {
-  background-color: $color5;
-  background: #efad4e
-    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='3' cy='3' r='1'/%3E%3Ccircle cx='9' cy='3' r='1'/%3E%3Ccircle cx='15' cy='3' r='1'/%3E%3Ccircle cx='21' cy='3' r='1'/%3E%3Ccircle cx='27' cy='3' r='1'/%3E%3Ccircle cx='33' cy='3' r='1'/%3E%3Ccircle cx='39' cy='3' r='1'/%3E%3Ccircle cx='45' cy='3' r='1'/%3E%3Ccircle cx='51' cy='3' r='1'/%3E%3Ccircle cx='57' cy='3' r='1'/%3E%3Ccircle cx='3' cy='9' r='1'/%3E%3Ccircle cx='9' cy='9' r='1'/%3E%3Ccircle cx='15' cy='9' r='1'/%3E%3Ccircle cx='21' cy='9' r='1'/%3E%3Ccircle cx='27' cy='9' r='1'/%3E%3Ccircle cx='33' cy='9' r='1'/%3E%3Ccircle cx='39' cy='9' r='1'/%3E%3Ccircle cx='45' cy='9' r='1'/%3E%3Ccircle cx='51' cy='9' r='1'/%3E%3Ccircle cx='57' cy='9' r='1'/%3E%3Ccircle cx='3' cy='15' r='1'/%3E%3Ccircle cx='9' cy='15' r='1'/%3E%3Ccircle cx='15' cy='15' r='1'/%3E%3Ccircle cx='21' cy='15' r='1'/%3E%3Ccircle cx='27' cy='15' r='1'/%3E%3Ccircle cx='33' cy='15' r='1'/%3E%3Ccircle cx='39' cy='15' r='1'/%3E%3Ccircle cx='45' cy='15' r='1'/%3E%3Ccircle cx='51' cy='15' r='1'/%3E%3Ccircle cx='57' cy='15' r='1'/%3E%3Ccircle cx='3' cy='21' r='1'/%3E%3Ccircle cx='9' cy='21' r='1'/%3E%3Ccircle cx='15' cy='21' r='1'/%3E%3Ccircle cx='21' cy='21' r='1'/%3E%3Ccircle cx='27' cy='21' r='1'/%3E%3Ccircle cx='33' cy='21' r='1'/%3E%3Ccircle cx='39' cy='21' r='1'/%3E%3Ccircle cx='45' cy='21' r='1'/%3E%3Ccircle cx='51' cy='21' r='1'/%3E%3Ccircle cx='57' cy='21' r='1'/%3E%3Ccircle cx='3' cy='27' r='1'/%3E%3Ccircle cx='9' cy='27' r='1'/%3E%3Ccircle cx='15' cy='27' r='1'/%3E%3Ccircle cx='21' cy='27' r='1'/%3E%3Ccircle cx='27' cy='27' r='1'/%3E%3Ccircle cx='33' cy='27' r='1'/%3E%3Ccircle cx='39' cy='27' r='1'/%3E%3Ccircle cx='45' cy='27' r='1'/%3E%3Ccircle cx='51' cy='27' r='1'/%3E%3Ccircle cx='57' cy='27' r='1'/%3E%3Ccircle cx='3' cy='33' r='1'/%3E%3Ccircle cx='9' cy='33' r='1'/%3E%3Ccircle cx='15' cy='33' r='1'/%3E%3Ccircle cx='21' cy='33' r='1'/%3E%3Ccircle cx='27' cy='33' r='1'/%3E%3Ccircle cx='33' cy='33' r='1'/%3E%3Ccircle cx='39' cy='33' r='1'/%3E%3Ccircle cx='45' cy='33' r='1'/%3E%3Ccircle cx='51' cy='33' r='1'/%3E%3Ccircle cx='57' cy='33' r='1'/%3E%3Ccircle cx='3' cy='39' r='1'/%3E%3Ccircle cx='9' cy='39' r='1'/%3E%3Ccircle cx='15' cy='39' r='1'/%3E%3Ccircle cx='21' cy='39' r='1'/%3E%3Ccircle cx='27' cy='39' r='1'/%3E%3Ccircle cx='33' cy='39' r='1'/%3E%3Ccircle cx='39' cy='39' r='1'/%3E%3Ccircle cx='45' cy='39' r='1'/%3E%3Ccircle cx='51' cy='39' r='1'/%3E%3Ccircle cx='57' cy='39' r='1'/%3E%3Ccircle cx='3' cy='45' r='1'/%3E%3Ccircle cx='9' cy='45' r='1'/%3E%3Ccircle cx='15' cy='45' r='1'/%3E%3Ccircle cx='21' cy='45' r='1'/%3E%3Ccircle cx='27' cy='45' r='1'/%3E%3Ccircle cx='33' cy='45' r='1'/%3E%3Ccircle cx='39' cy='45' r='1'/%3E%3Ccircle cx='45' cy='45' r='1'/%3E%3Ccircle cx='51' cy='45' r='1'/%3E%3Ccircle cx='57' cy='45' r='1'/%3E%3Ccircle cx='3' cy='51' r='1'/%3E%3Ccircle cx='9' cy='51' r='1'/%3E%3Ccircle cx='15' cy='51' r='1'/%3E%3Ccircle cx='21' cy='51' r='1'/%3E%3Ccircle cx='27' cy='51' r='1'/%3E%3Ccircle cx='33' cy='51' r='1'/%3E%3Ccircle cx='39' cy='51' r='1'/%3E%3Ccircle cx='45' cy='51' r='1'/%3E%3Ccircle cx='51' cy='51' r='1'/%3E%3Ccircle cx='57' cy='51' r='1'/%3E%3Ccircle cx='3' cy='57' r='1'/%3E%3Ccircle cx='9' cy='57' r='1'/%3E%3Ccircle cx='15' cy='57' r='1'/%3E%3Ccircle cx='21' cy='57' r='1'/%3E%3Ccircle cx='27' cy='57' r='1'/%3E%3Ccircle cx='33' cy='57' r='1'/%3E%3Ccircle cx='39' cy='57' r='1'/%3E%3Ccircle cx='45' cy='57' r='1'/%3E%3Ccircle cx='51' cy='57' r='1'/%3E%3Ccircle cx='57' cy='57' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-}
-
-.color6 {
-  background-color: $color3;
-}
-
-.color7 {
-  background-color: $color7;
-  background: $color7
-    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='3' cy='3' r='1'/%3E%3Ccircle cx='9' cy='3' r='1'/%3E%3Ccircle cx='15' cy='3' r='1'/%3E%3Ccircle cx='21' cy='3' r='1'/%3E%3Ccircle cx='27' cy='3' r='1'/%3E%3Ccircle cx='33' cy='3' r='1'/%3E%3Ccircle cx='39' cy='3' r='1'/%3E%3Ccircle cx='45' cy='3' r='1'/%3E%3Ccircle cx='51' cy='3' r='1'/%3E%3Ccircle cx='57' cy='3' r='1'/%3E%3Ccircle cx='3' cy='9' r='1'/%3E%3Ccircle cx='9' cy='9' r='1'/%3E%3Ccircle cx='15' cy='9' r='1'/%3E%3Ccircle cx='21' cy='9' r='1'/%3E%3Ccircle cx='27' cy='9' r='1'/%3E%3Ccircle cx='33' cy='9' r='1'/%3E%3Ccircle cx='39' cy='9' r='1'/%3E%3Ccircle cx='45' cy='9' r='1'/%3E%3Ccircle cx='51' cy='9' r='1'/%3E%3Ccircle cx='57' cy='9' r='1'/%3E%3Ccircle cx='3' cy='15' r='1'/%3E%3Ccircle cx='9' cy='15' r='1'/%3E%3Ccircle cx='15' cy='15' r='1'/%3E%3Ccircle cx='21' cy='15' r='1'/%3E%3Ccircle cx='27' cy='15' r='1'/%3E%3Ccircle cx='33' cy='15' r='1'/%3E%3Ccircle cx='39' cy='15' r='1'/%3E%3Ccircle cx='45' cy='15' r='1'/%3E%3Ccircle cx='51' cy='15' r='1'/%3E%3Ccircle cx='57' cy='15' r='1'/%3E%3Ccircle cx='3' cy='21' r='1'/%3E%3Ccircle cx='9' cy='21' r='1'/%3E%3Ccircle cx='15' cy='21' r='1'/%3E%3Ccircle cx='21' cy='21' r='1'/%3E%3Ccircle cx='27' cy='21' r='1'/%3E%3Ccircle cx='33' cy='21' r='1'/%3E%3Ccircle cx='39' cy='21' r='1'/%3E%3Ccircle cx='45' cy='21' r='1'/%3E%3Ccircle cx='51' cy='21' r='1'/%3E%3Ccircle cx='57' cy='21' r='1'/%3E%3Ccircle cx='3' cy='27' r='1'/%3E%3Ccircle cx='9' cy='27' r='1'/%3E%3Ccircle cx='15' cy='27' r='1'/%3E%3Ccircle cx='21' cy='27' r='1'/%3E%3Ccircle cx='27' cy='27' r='1'/%3E%3Ccircle cx='33' cy='27' r='1'/%3E%3Ccircle cx='39' cy='27' r='1'/%3E%3Ccircle cx='45' cy='27' r='1'/%3E%3Ccircle cx='51' cy='27' r='1'/%3E%3Ccircle cx='57' cy='27' r='1'/%3E%3Ccircle cx='3' cy='33' r='1'/%3E%3Ccircle cx='9' cy='33' r='1'/%3E%3Ccircle cx='15' cy='33' r='1'/%3E%3Ccircle cx='21' cy='33' r='1'/%3E%3Ccircle cx='27' cy='33' r='1'/%3E%3Ccircle cx='33' cy='33' r='1'/%3E%3Ccircle cx='39' cy='33' r='1'/%3E%3Ccircle cx='45' cy='33' r='1'/%3E%3Ccircle cx='51' cy='33' r='1'/%3E%3Ccircle cx='57' cy='33' r='1'/%3E%3Ccircle cx='3' cy='39' r='1'/%3E%3Ccircle cx='9' cy='39' r='1'/%3E%3Ccircle cx='15' cy='39' r='1'/%3E%3Ccircle cx='21' cy='39' r='1'/%3E%3Ccircle cx='27' cy='39' r='1'/%3E%3Ccircle cx='33' cy='39' r='1'/%3E%3Ccircle cx='39' cy='39' r='1'/%3E%3Ccircle cx='45' cy='39' r='1'/%3E%3Ccircle cx='51' cy='39' r='1'/%3E%3Ccircle cx='57' cy='39' r='1'/%3E%3Ccircle cx='3' cy='45' r='1'/%3E%3Ccircle cx='9' cy='45' r='1'/%3E%3Ccircle cx='15' cy='45' r='1'/%3E%3Ccircle cx='21' cy='45' r='1'/%3E%3Ccircle cx='27' cy='45' r='1'/%3E%3Ccircle cx='33' cy='45' r='1'/%3E%3Ccircle cx='39' cy='45' r='1'/%3E%3Ccircle cx='45' cy='45' r='1'/%3E%3Ccircle cx='51' cy='45' r='1'/%3E%3Ccircle cx='57' cy='45' r='1'/%3E%3Ccircle cx='3' cy='51' r='1'/%3E%3Ccircle cx='9' cy='51' r='1'/%3E%3Ccircle cx='15' cy='51' r='1'/%3E%3Ccircle cx='21' cy='51' r='1'/%3E%3Ccircle cx='27' cy='51' r='1'/%3E%3Ccircle cx='33' cy='51' r='1'/%3E%3Ccircle cx='39' cy='51' r='1'/%3E%3Ccircle cx='45' cy='51' r='1'/%3E%3Ccircle cx='51' cy='51' r='1'/%3E%3Ccircle cx='57' cy='51' r='1'/%3E%3Ccircle cx='3' cy='57' r='1'/%3E%3Ccircle cx='9' cy='57' r='1'/%3E%3Ccircle cx='15' cy='57' r='1'/%3E%3Ccircle cx='21' cy='57' r='1'/%3E%3Ccircle cx='27' cy='57' r='1'/%3E%3Ccircle cx='33' cy='57' r='1'/%3E%3Ccircle cx='39' cy='57' r='1'/%3E%3Ccircle cx='45' cy='57' r='1'/%3E%3Ccircle cx='51' cy='57' r='1'/%3E%3Ccircle cx='57' cy='57' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-}
-
-/* FEATURED SECTION */
-
-.featured-section {
-  p {
-    font-size: 3em;
-    padding-top: 0;
-    margin-top: 15px;
-    text-align: center;
-    font-style: italic;
-    color: white;
-    &.small {
-      font-size: 1.5em;
-      margin-top: 5px;
-    }
-    &.large {
-      margin-bottom: 0;
-    }
-  }
-  .featured-title {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1.1rem;
-    margin-top: 28px;
-    p.large {
-      margin: 0;
-    }
-  }
-}
-.album-featured {
-  margin-top: 35px;
-  max-width: 500px;
-  margin-left: auto;
-  margin-right: auto;
-
-  .album {
-    background-color: #000;
-    text-align: center;
-    cursor: pointer;
-    border-radius: 10px;
-    box-shadow: 8px 8px 0px #000;
-    img {
-      width: 100%;
-      border-radius: 10px;
-
-      display: block;
-    }
-  }
-}
-
-.streaming-logos {
-  display: flex;
-  justify-content: space-around;
-  max-width: 500px;
-  margin-top: 2rem;
-  margin-left: auto;
-  margin-right: auto;
-
-  .streaming-logo {
-    width: 40px;
-    height: auto;
-    cursor: pointer;
-
-    color: #4ea0e7;
-    border: none;
-    padding: 0.45rem 0.45rem;
-    transition: filter 0.3s;
-    filter: invert(100%);
-
-    &:hover {
-      filter: invert(0%);
-    }
-    &.bottom {
-      filter: invert(0%);
-      &:hover {
-        filter: invert(100%);
-      }
-    }
-  }
-}
-
-/* MUSIC SECTION */
-.album-grid {
-  max-width: 800px;
-  margin-left: auto;
-  margin-right: auto;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 2.75rem 1rem;
-  .album-card {
-    height: fit-content;
-    // Grid items honour z-index without position (which would break the tilt).
-    &:hover {
-      z-index: 2;
-    }
-  }
-
-  .album {
-    background-color: #000;
-    text-align: center;
-    border-radius: 8px;
-
-    cursor: pointer;
-    box-shadow: 8px 8px 0px #000;
-    img {
-      width: 100%;
-      display: block;
-      border-radius: 8px;
-    }
-  }
-
-  /* Tracklist line: 01  TITLE ········· 2023 */
-  .album-caption {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    margin-top: 1.25rem;
-    padding: 0 0.15rem;
-    font-family: "Archivo Black", sans-serif;
-    color: #fff;
-
-    .album-meta {
-      flex: 1;
-      display: flex;
-      align-items: baseline;
-      gap: 0.6rem;
-      min-width: 0;
-    }
-    .album-index {
-      font-size: 0.75rem;
-      letter-spacing: 0.08em;
-      opacity: 0.55;
-    }
-    .album-title {
-      font-size: 1.05rem;
-      line-height: 1.2;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: color 0.2s;
-    }
-    .album-leader {
-      flex: 1;
-      min-width: 1rem;
-      border-bottom: 3px dotted rgba(255, 255, 255, 0.45);
-      transform: translateY(-0.25em);
-    }
-    .album-year {
-      font-size: 0.8rem;
-      letter-spacing: 0.06em;
-      opacity: 0.75;
-    }
-
-    /* Equalizer bars beside the title of the song that's playing. */
-    .album-eq {
-      display: none;
-      align-items: flex-end;
-      gap: 3px;
-      height: 0.95rem;
-      i {
-        width: 4px;
-        height: 100%;
-        background: #000;
-        transform-origin: bottom;
-        transform: scaleY(0.35);
-      }
-    }
-    &.is-current {
-      .album-title {
-        color: #000;
-      }
-      .album-index {
-        opacity: 1;
-        color: #000;
-      }
-      .album-eq {
-        display: inline-flex;
-      }
-      .album-leader {
-        border-bottom-color: rgba(0, 0, 0, 0.5);
-      }
-    }
-    &.is-playing .album-eq i {
-      animation: eq 0.9s ease-in-out infinite alternate;
-      &:nth-child(2) {
-        animation-duration: 0.6s;
-      }
-      &:nth-child(3) {
-        animation-duration: 0.75s;
-        animation-delay: -0.3s;
-      }
-    }
-  }
-
-  /* Center the last album when there's an odd number of albums */
-  .album-card:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-    justify-self: center;
-    max-width: 50%;
-  }
-}
-
-@keyframes eq {
-  from {
-    transform: scaleY(0.25);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .album-grid .album-caption.is-playing .album-eq i {
-    animation: none;
-    transform: scaleY(0.7);
-  }
-}
-
-/* LIVE SECTION */
-.shows-flex-container {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  width: 50%;
-  margin: 0 auto;
-
-  .show-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border: 2px solid white;
-    padding: 1rem;
-    background: #1d1b28;
-  }
-
-  .show-info {
-    text-align: left;
-    margin-right: 5px;
-
-    .show-name {
-      font-family: "Archivo Black", serif;
-      font-size: 1.2rem;
-      color: white;
-    }
-
-    .show-date {
-      font-family: "Archivo Black", serif;
-      font-size: 0.9rem;
-      color: white;
-      margin-top: 0.25rem;
-    }
-  }
-
-  .ticket-button {
-    min-width: 143px;
-    font-family: "Archivo Black", serif;
-    cursor: pointer;
-    background-color: #000;
-    color: #fff;
-    border: none;
-    padding: 0.75rem 1.5rem;
-    transition: background-color 0.3s;
-    box-shadow: 4px 4px 0px #fff; /* Skeuomorphic shadow */
-    &:hover {
-      background-color: $color1;
-      box-shadow: 4px 4px 0px $color1;
-    }
-    &:disabled {
-      pointer-events: none;
-      background-color: #999;
-    }
-  }
-}
-
-.past-shows-link {
-  align-self: center;
-  margin-top: 0.5rem;
-  font-family: "Archivo Black", serif;
-  color: #fff;
-  opacity: 0.8;
-  border-bottom: 2px solid transparent;
-  transition: color 0.2s, border-color 0.2s, opacity 0.2s;
-  &:hover,
-  &:focus-visible {
-    opacity: 1;
-    color: $color1;
-    border-bottom-color: $color1;
-  }
-}
-
-.door-note {
-  min-width: 143px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: "Archivo Black", serif;
-  text-align: center;
-  color: #fff;
-  padding: 0.75rem 1.5rem;
-}
-
-/* SHOW ADMIN CONTROLS */
-.shows-flex-container {
-  .show-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .no-shows {
-    font-family: "Archivo Black", serif;
-    color: white;
-    text-align: center;
-    opacity: 0.7;
-  }
-}
-
-.admin-btn {
-  font-family: "Archivo Black", serif;
-  cursor: pointer;
-  background-color: #000;
-  color: #fff;
-  border: 2px solid #fff;
-  padding: 0.5rem 0.9rem;
-  font-size: 0.8rem;
-  transition: background-color 0.2s, color 0.2s;
-
-  &:hover {
-    background-color: $color1;
-    border-color: $color1;
-  }
-
-  &.delete:hover {
-    background-color: #c0392b;
-    border-color: #c0392b;
-  }
-
-  &.primary {
-    background-color: $color1;
-    border-color: $color1;
-
-    &:hover {
-      background-color: #fff;
-      color: #000;
-      border-color: #fff;
-    }
-  }
-
-  &.add-show {
-    align-self: center;
-    margin-top: 0.5rem;
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    pointer-events: none;
-  }
-}
-
-/* ADMIN-ONLY UI
- * Everything only admins can see shares a dashed amber outline so it reads
- * as "not part of the public site".
- */
-$admin-accent: $color5;
-
-.editor-overlay .editor-modal {
-  border-top: 4px solid $admin-accent;
-
-  .admin-tag {
-    display: inline-block;
-    padding: 0.15rem 0.5rem;
-    background: $admin-accent;
-    color: #000;
-    font-family: "Archivo Black", serif;
-    font-size: 0.65rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-}
-
-.admin-btn.admin-only {
-  border-style: dashed;
-  border-color: $admin-accent;
-}
-
-.admin-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  margin-top: 0.5rem;
-  padding: 2.25rem 1rem 1rem;
-  position: relative;
-  border: 2px dashed $admin-accent;
-  background: rgba(239, 173, 78, 0.06);
-
-  .admin-tag {
-    position: absolute;
-    top: 0;
-    left: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.25rem 0.6rem;
-    background: $admin-accent;
-    color: #000;
-    font-family: "Archivo Black", serif;
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-
-    svg {
-      width: 12px;
-      height: 12px;
-    }
-  }
-
-  .admin-btn.add-show {
-    margin-top: 0;
-  }
-}
-
-.past-drawer {
-  summary {
-    cursor: pointer;
-    font-family: "Archivo Black", serif;
-    color: #fff;
-    padding: 0.5rem 0;
+    padding: 0;
     list-style: none;
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-
-    &::-webkit-details-marker {
-      display: none;
-    }
-
-    &::before {
-      content: "▸";
-      display: inline-block;
-      transition: transform 0.2s;
-    }
+  }
+  a {
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    color: var(--chef-white);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    transition: color 0.2s;
 
     &:hover,
     &:focus-visible {
-      color: $admin-accent;
-    }
-  }
-
-  &[open] summary::before {
-    transform: rotate(90deg);
-  }
-
-  .drawer-hint {
-    font-size: 0.75rem;
-    opacity: 0.6;
-  }
-
-  .drawer-body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    margin-top: 0.5rem;
-  }
-
-  .show-item.past {
-    border-style: dashed;
-    border-color: rgba(255, 255, 255, 0.5);
-    opacity: 0.85;
-  }
-}
-
-/* HIDDEN ADMIN LOCK */
-.admin-lock {
-  margin: 8px 14px 8px auto;
-  width: 34px;
-  height: 34px;
-  padding: 7px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: none;
-  color: #fff;
-  opacity: 0.12;
-  cursor: pointer;
-  transition: opacity 0.25s ease, color 0.25s ease, transform 0.15s ease;
-
-  svg {
-    width: 100%;
-    height: 100%;
-  }
-
-  &:hover {
-    opacity: 0.55;
-  }
-
-  &.unlocked {
-    opacity: 0.35;
-  }
-
-  &.is-admin {
-    color: $color1;
-    opacity: 0.6;
-  }
-
-  &:active {
-    transform: scale(0.92);
-  }
-}
-
-/* SHOW EDITOR MODAL */
-.editor-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 3000;
-  background: rgba(0, 0, 0, 0.7);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-}
-
-.editor-modal {
-  .optional {
-    font-weight: normal;
-    opacity: 0.6;
-    font-size: 0.85em;
-  }
-
-  width: 100%;
-  max-width: 420px;
-  background: $color3;
-  border: 2px solid #fff;
-  box-shadow: 6px 6px 0 #fff;
-  padding: 1.5rem;
-  color: #fff;
-
-  h2 {
-    font-family: "Archivo Black", serif;
-    margin: 0 0 1rem;
-    font-size: 1.3rem;
-  }
-
-  label {
-    display: block;
-    font-family: "Archivo Black", serif;
-    font-size: 0.8rem;
-    margin-bottom: 1rem;
-
-    &.checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      cursor: pointer;
-    }
-  }
-
-  input[type="text"],
-  input[type="url"],
-  input[type="date"] {
-    width: 100%;
-    box-sizing: border-box;
-    margin-top: 0.35rem;
-    padding: 0.6rem;
-    background: #000;
-    color: #fff;
-    border: 2px solid #fff;
-    font-family: inherit;
-  }
-
-  input[type="checkbox"] {
-    width: 18px;
-    height: 18px;
-    margin: 0;
-    flex-shrink: 0;
-  }
-
-  .editor-error {
-    color: #ff7a6b;
-    font-size: 0.8rem;
-    margin: 0 0 1rem;
-  }
-
-  .editor-buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.75rem;
-  }
-}
-
-/* Editor modal — mobile */
-@media (max-width: 576px) {
-  .editor-overlay {
-    padding: 0.75rem;
-    align-items: flex-start;
-  }
-
-  .editor-modal {
-    max-width: 100%;
-    max-height: calc(100vh - 1.5rem);
-    overflow-y: auto;
-    padding: 1.25rem;
-    box-shadow: 4px 4px 0 #fff;
-    margin-top: 0.75rem;
-
-    h2 {
-      font-size: 1.15rem;
-    }
-
-    label {
-      font-size: 0.9rem;
-    }
-
-    input[type="text"],
-    input[type="url"],
-    input[type="date"] {
-      padding: 0.75rem;
-      font-size: 1rem; /* prevents iOS zoom-on-focus */
-    }
-
-    .editor-buttons {
-      flex-direction: column-reverse;
-      gap: 0.6rem;
-
-      .admin-btn {
-        width: 100%;
-        padding: 0.85rem;
-        font-size: 0.95rem;
-      }
+      color: var(--chef-orange);
     }
   }
 }
 
-/* MERCH SECTION */
-.merch-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 2rem;
-  text-align: center;
-  max-width: 930px;
-  margin: 2rem auto;
-
-  .merch-item {
-    max-width: 375px;
-    display: flex;
-    flex-direction: column;
-    background-color: transparent;
-    // border: 4px solid black;
-    padding: 0 0;
-    border-radius: 10px;
-    // box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.4);
-    position: relative; /* For price tag positioning */
-    width: fit-content;
-    height: fit-content;
-    cursor: pointer;
-    img {
-      max-width: 100%;
-      width: 100%;
-      aspect-ratio: 1/1;
-      display: block;
-      // margin-bottom: 0.5rem;
-      margin-left: auto;
-      margin-right: auto;
-      object-fit: cover;
-      border-radius: 10px;
-      border-bottom-right-radius: 0;
-      border-bottom-left-radius: 0;
-      box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.4);
-    }
-
-    p {
-      font-size: 1.5rem;
-      color: black;
-      font-weight: bold;
-      margin-top: 0;
-      margin-bottom: auto;
-      background-color: white;
-      border-top: 1px solid #eee;
-      padding: 6px 0 9px 0;
-      box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.4);
-      border-radius: 10px;
-      border-top-right-radius: 0;
-      border-top-left-radius: 0;
-    }
-
-    /* Price tag */
-    .price-tag {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background-color: $color1;
-      color: white;
-      font-weight: bold;
-      font-family: "Archivo Black", serif;
-      padding: 0.5rem 1rem;
-      border-radius: 5px;
-      font-size: 1.2rem;
-      box-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.3),
-        0px 1px 1px 0px rgba(0, 0, 0, 0.14),
-        0px 2px 1px -1px rgba(0, 0, 0, 0.12);
-    }
-    &:nth-child(1) .price-tag {
-      transform: rotate(-5deg);
-    }
-
-    &:nth-child(2) .price-tag {
-      transform: rotate(3deg);
-    }
-
-    &:nth-child(3) .price-tag {
-      transform: rotate(-2deg);
-    }
-
-    &:nth-child(4) .price-tag {
-      transform: rotate(4deg);
-    }
-  }
-}
-/* Update this to limit to 3 items per row */
-.merch-grid {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-/* Add media query for smaller screens */
-@media (max-width: 992px) {
-  .merch-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 576px) {
-  .merch-grid {
-    grid-template-columns: 1fr;
-  }
-}
-/* Add some "noise" to the merch section background */
-.color3 {
-  background-color: $color3;
+/* Mobile menu */
+.hamburger {
   position: relative;
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  padding: 10px;
+  border: none;
+  background: none;
+  cursor: pointer;
+
+  span {
+    display: block;
+    height: 3px;
+    background: var(--chef-white);
+    transition: transform 0.25s, opacity 0.2s;
+  }
+  &.open span:nth-child(1) {
+    transform: translateY(8px) rotate(45deg);
+  }
+  &.open span:nth-child(2) {
+    opacity: 0;
+  }
+  &.open span:nth-child(3) {
+    transform: translateY(-8px) rotate(-45deg);
+  }
+}
+
+nav ul.overlay {
+  position: fixed;
+  top: 64px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.25rem;
+  background: rgba(0, 0, 0, 0.96);
+
+  a {
+    font-size: var(--step-2);
+  }
+}
+
+/* SOCIAL RAIL (desktop only) */
+.social-rail {
+  position: fixed;
+  left: 2rem;
+  bottom: 2rem;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 0.55rem;
+  background: rgba(0, 0, 0, 0.55);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  transition: bottom 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15), opacity 0.3s;
+
+  &.player-open {
+    bottom: calc(2rem + 84px);
+  }
+  &.faded {
+    opacity: 0;
     pointer-events: none;
   }
-}
-
-/* ABOUT SECTION */
-.about-text {
-  max-width: 800px;
-  margin: 0 auto;
-  line-height: 1.5;
-  color: #fff;
-  p {
-    margin-bottom: 1rem;
+  a {
+    display: block;
+    line-height: 0;
+    &:hover img,
+    &:focus-visible img {
+      // Orange, from the black source icons
+      filter: invert(55%) sepia(90%) saturate(2400%) hue-rotate(1deg) brightness(102%);
+    }
+  }
+  img {
+    width: 26px;
+    height: 26px;
+    filter: invert(100%);
+    transition: filter 0.15s;
   }
 }
 
 /* Room under the contact section so the floating player doesn't cover it */
 .player-spacer {
   height: 96px;
-  background: $color5;
+  background: var(--chef-mustard);
 }
 
-.backronym {
-  margin: 3rem auto 1.5rem;
-}
-
-/* CONTACT SECTION */
-.contact-info {
-  max-width: 500px;
-  margin: 0 auto;
-
-  a {
-    color: #000;
-    text-decoration: underline;
-    &:hover {
-      text-decoration: none;
-    }
-  }
-
-  p {
-    margin-bottom: 1rem;
-    text-align: center;
-  }
-}
-
-.main-weather {
-  position: absolute;
-  top: 10px;
-  left: 50px;
-  transform: scale(1.25);
-  z-index: 99999;
-}
-
-/* RESPONSIVE MEDIA QUERIES */
 @media (max-width: 768px) {
-  .hide-mobile {
-    display: none !important;
+  .header-content {
+    padding: 0 1.25rem;
   }
-  .social-icons {
-    position: fixed;
-    bottom: 3rem;
-    left: 1rem;
-    &.player-open {
-      bottom: calc(1rem + 76px);
-    }
+  .header-logo {
+    width: 76px;
   }
-  .section-header {
-    h1 {
-      font-size: 4em;
-      width: 100%;
-    }
-    height: 65vh;
-  }
-
-  .band-logo-lg {
-    width: 250px;
-  }
-  .album-grid .album-caption {
-    margin-top: 0.8rem;
-    gap: 0.6rem;
-    .album-meta {
-      gap: 0.4rem;
-    }
-    .album-index,
-    .album-leader {
-      display: none;
-    }
-    .album-title {
-      font-size: 0.85rem;
-    }
-    .album-year {
-      font-size: 0.7rem;
-      margin-left: auto;
-    }
-  }
-
-  header .header-content {
-    flex-direction: column;
-    gap: 1rem;
-    nav {
-      ul {
-        flex-wrap: wrap;
-        justify-content: center;
-      }
-    }
-  }
-  .shows-flex-container {
-    width: 100%;
-
-    .show-item {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 0.75rem;
-    }
-
-    .show-info {
-      margin-right: 0;
-      text-align: center;
-    }
-
-    .show-actions {
-      flex-wrap: wrap;
-      justify-content: center;
-
-      a {
-        flex: 1 1 100%;
-      }
-
-      .ticket-button {
-        width: 100%;
-        min-width: 0;
-      }
-
-      .admin-btn {
-        flex: 1 1 0;
-        text-align: center;
-        padding: 0.75rem 0.5rem;
-      }
-    }
-  }
-  .show-name {
-    max-width: 100%;
-  }
-  nav {
-    margin-left: auto;
-    margin-right: 0;
-    ul {
-      display: none;
-    }
-    &.mobile-nav {
-      .hamburger-menu {
-        display: block;
-        z-index: 1000;
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        background-color: transparent;
-        border: none;
-        cursor: pointer;
-        .bar {
-          width: 25px;
-          height: 3px;
-          background-color: #fff;
-          margin: 5px 0;
-          transition: 0.4s;
-        }
-      }
-      ul {
-        &.open {
-          position: fixed;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          background-color: rgba(0, 0, 0, 0.95);
-          z-index: 999;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          align-items: center;
-          li {
-            margin-bottom: 2rem;
-            a {
-              font-size: 1.5rem;
-            }
-          }
-        }
-      }
-    }
-  }
-  .hamburger-menu {
-    display: none;
-  }
-}
-
-nav {
-  margin-left: auto;
-}
-.paren {
-  color: white;
-  font-family: "Archivo Black", serif;
-  margin-top: 2px;
-  margin-left: 3px;
-  margin-right: 3px;
-  font-size: 1.3rem;
-}
-.ticker {
-  margin-left: 10px;
-  margin-top: 6px;
-  max-width: 300px;
-  overflow: hidden;
-  line-height: 20px;
-  color: white;
-  font-family: "Archivo Black", serif;
-  max-height: 20px;
-}
-.d-flex {
-  display: flex;
-}
-
-.d-flex-col {
-  display: flex;
-  flex-direction: column;
-}
-
-.marquee-wrapper {
-  margin-top: 9px;
-  margin-left: auto;
-  margin-right: auto;
-  display: flex;
 }

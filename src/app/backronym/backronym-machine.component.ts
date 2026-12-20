@@ -5,7 +5,7 @@ const LETTERS = ['C', 'H', 'E', 'F'] as const;
 
 /** The four lines from the About section count as official too. */
 const ABOUT_LINES = [
-  "Cuppla' Homies Exchanging Frequencies",
+  'Coupla’ Homies Exchanging Frequencies',
   'Chicago Homegrown Established Funk',
   'Causing Healthy Enjoyable Feelings',
   'Constructing High Energy Fun',
@@ -109,8 +109,18 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       display: block;
       max-width: 560px;
       margin: 0 auto;
-      font-family: 'Archivo Black', sans-serif;
-      color: #fff;
+      font-family: var(--font-display);
+      color: var(--chef-white);
+    }
+    /* Reels stay in the display face; everything around them is text. */
+    .eyebrow,
+    .verdict,
+    .hint,
+    .spin,
+    .share {
+      font-family: var(--font-text);
+      font-weight: 800;
+      font-stretch: 110%;
     }
     .eyebrow {
       margin: 0 0 1rem;
@@ -121,14 +131,14 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       opacity: 0.7;
     }
     .machine {
-      background: #000;
-      border: 2px solid #fff;
-      box-shadow: 6px 6px 0 #ff8200;
+      background: var(--chef-black);
+      border: 2px solid var(--chef-white);
+      box-shadow: 6px 6px 0 var(--chef-orange);
       padding: 1.25rem 1.25rem 1rem;
       transition: box-shadow 0.3s;
     }
     .machine.jackpot {
-      box-shadow: 6px 6px 0 #fff, 0 0 0 4px #ff8200;
+      box-shadow: 6px 6px 0 var(--chef-white), 0 0 0 4px var(--chef-orange);
     }
     button {
       font: inherit;
@@ -136,7 +146,7 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       cursor: pointer;
     }
     button:focus-visible {
-      outline: 2px solid #ff8200;
+      outline: 2px solid var(--chef-orange);
       outline-offset: 3px;
     }
     .reel-row {
@@ -157,13 +167,13 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       place-items: center;
       width: var(--h);
       height: var(--h);
-      background: #fff;
-      color: #000;
+      background: var(--chef-white);
+      color: var(--chef-black);
       line-height: 1;
       transition: background-color 0.15s;
     }
     .locked .initial {
-      background: #ff8200;
+      background: var(--chef-orange);
     }
     .window {
       flex: 1;
@@ -198,7 +208,7 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
     }
     .locked .lock {
       opacity: 1;
-      color: #ff8200;
+      color: var(--chef-orange);
     }
     .actions {
       display: flex;
@@ -208,27 +218,27 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
     .spin,
     .share {
       padding: 0.75rem 1.25rem;
-      border: 2px solid #fff;
+      border: 2px solid var(--chef-white);
       font-size: 1rem;
       transition: background-color 0.15s, color 0.15s, transform 0.1s;
     }
     .spin {
       flex: 1;
-      background: #ff8200;
-      border-color: #ff8200;
-      color: #000;
+      background: var(--chef-orange);
+      border-color: var(--chef-orange);
+      color: var(--chef-black);
     }
     .spin:hover:not(:disabled) {
-      background: #fff;
-      border-color: #fff;
+      background: var(--chef-white);
+      border-color: var(--chef-white);
     }
     .share {
       background: transparent;
       min-width: 7.5em;
     }
     .share:hover:not(:disabled) {
-      background: #fff;
-      color: #000;
+      background: var(--chef-white);
+      color: var(--chef-black);
     }
     .spin:active:not(:disabled),
     .share:active:not(:disabled) {
@@ -246,7 +256,7 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       opacity: 0.75;
     }
     .verdict.official {
-      color: #ff8200;
+      color: var(--chef-orange);
       opacity: 1;
       animation: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4);
     }
@@ -275,7 +285,7 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
     @media (max-width: 576px) {
       .machine {
         padding: 1rem 0.9rem 0.85rem;
-        box-shadow: 4px 4px 0 #ff8200;
+        box-shadow: 4px 4px 0 var(--chef-orange);
       }
       .reel-row {
         font-size: 1.45rem;

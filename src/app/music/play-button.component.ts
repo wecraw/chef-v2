@@ -84,24 +84,24 @@ const RING_C = 2 * Math.PI * RING_R;
       width: var(--disc);
       height: var(--disc);
       border-radius: 50%;
-      background: #fff;
-      color: #000;
-      box-shadow: var(--shadow) var(--shadow) 0 #000;
+      background: var(--chef-white);
+      color: var(--chef-black);
+      box-shadow: var(--shadow) var(--shadow) 0 var(--chef-black);
       transition: background-color 0.15s, transform 0.1s, box-shadow 0.1s;
     }
     .play:hover .disc,
     .current .disc {
-      background: #ff8200;
+      background: var(--chef-orange);
     }
     .play:active .disc {
       transform: translate(var(--shadow), var(--shadow));
-      box-shadow: 0 0 0 #000;
+      box-shadow: 0 0 0 var(--chef-black);
     }
     .play:focus-visible {
       outline: none;
     }
     .play:focus-visible .disc {
-      outline: 3px solid #fff;
+      outline: 3px solid var(--chef-white);
       outline-offset: 5px;
     }
     .icon {
@@ -134,7 +134,7 @@ const RING_C = 2 * Math.PI * RING_R;
       stroke: rgba(0, 0, 0, 0.2);
     }
     .ring .fill {
-      stroke: #000;
+      stroke: var(--chef-black);
       stroke-linecap: round;
       transition: stroke-dashoffset 0.25s linear;
     }

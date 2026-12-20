@@ -82,11 +82,11 @@ import { Track } from './tracks';
       align-items: center;
       gap: 0.85rem;
       padding: 10px 12px;
-      background: #000;
-      color: #fff;
-      border: 2px solid #fff;
-      box-shadow: 6px 6px 0 #ff8200;
-      font-family: 'Archivo Black', sans-serif;
+      background: var(--chef-black);
+      color: var(--chef-white);
+      border: 2px solid var(--chef-white);
+      box-shadow: 6px 6px 0 var(--chef-orange);
+      font-family: var(--font-display);
       transform: translate(-50%, calc(100% + 40px));
       transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
       overflow: hidden;
@@ -104,7 +104,7 @@ import { Track } from './tracks';
     }
     .progress-fill {
       height: 100%;
-      background: #ff8200;
+      background: var(--chef-orange);
       transform-origin: left;
       transition: transform 0.25s linear;
     }
@@ -118,7 +118,7 @@ import { Track } from './tracks';
     }
     button:focus-visible,
     a:focus-visible {
-      outline: 2px solid #ff8200;
+      outline: 2px solid var(--chef-orange);
       outline-offset: 2px;
     }
     .thumb {
@@ -142,8 +142,13 @@ import { Track } from './tracks';
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .sub,
+    .full-label {
+      font-family: var(--font-text);
+      font-weight: 700;
+    }
     .sub {
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       opacity: 0.6;
       margin-top: 2px;
       white-space: nowrap;
@@ -167,17 +172,17 @@ import { Track } from './tracks';
       fill: currentColor;
     }
     .ctrl:hover {
-      color: #ff8200;
+      color: var(--chef-orange);
     }
     .ctrl.play {
       width: 44px;
       height: 44px;
-      background: #fff;
-      color: #000;
+      background: var(--chef-white);
+      color: var(--chef-black);
     }
     .ctrl.play:hover {
-      background: #ff8200;
-      color: #000;
+      background: var(--chef-orange);
+      color: var(--chef-black);
     }
     .close svg {
       fill: none;
@@ -218,7 +223,7 @@ import { Track } from './tracks';
         bottom: 10px;
         width: calc(100% - 20px);
         padding: 9px 10px 8px;
-        box-shadow: 4px 4px 0 #ff8200;
+        box-shadow: 4px 4px 0 var(--chef-orange);
         display: grid;
         grid-template-columns: 44px minmax(0, 1fr) auto auto;
         grid-template-areas:

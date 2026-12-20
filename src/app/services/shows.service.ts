@@ -12,7 +12,7 @@ import {
   serverTimestamp,
   Timestamp,
 } from '@angular/fire/firestore';
-import { Observable } from 'rxjs';
+import { Observable, shareReplay } from 'rxjs';
 
 export interface Show {
   id?: string;
@@ -62,10 +62,14 @@ export class ShowsService {
   private showsCol = collection(this.firestore, 'shows');
 
   /** Live stream of all shows, ordered by date ascending. */
-  readonly shows$: Observable<Show[]> = collectionData(
-    query(this.showsCol, orderBy('date', 'asc')),
-    { idField: 'id' }
-  ) as Observable<Show[]>;
+  readonly shows$: Observable<Show[]> = (
+    collectionData(query(this.showsCol, orderBy('date', 'asc')), {
+      idField: 'id',
+    }) as Observable<Show[]>
+  ).pipe(
+    // One Firestore listener shared by every section that lists shows.
+    shareReplay({ bufferSize: 1, refCount: true })
+  );
 
   async addShow(show: Omit<Show, 'id'>): Promise<void> {
     await addDoc(this.showsCol, { ...show, createdAt: serverTimestamp() });

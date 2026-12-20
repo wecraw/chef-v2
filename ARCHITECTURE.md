@@ -42,14 +42,12 @@ main.ts
        ├─ /past-shows → PastShowsComponent (pages/past-shows/, lazy)
        │    └─ past shows (venue + date) grouped by year, newest first
        │
-       └─ /  → HomeComponent (pages/home/home.component.{ts,html,scss})
-            ├─ MarqueeFullscreenComponent   ← full-width scrolling ticker
-            ├─ MarqueeComponent             ← inline scrolling ticker
-            ├─ WeatherComponent             ← Chicago weather via Open-Meteo
-            ├─ NgTiltModule ([ngTilt])      ← 3D hover tilt (@geometricpanda/angular-tilt)
-            │
-            ├─ AuthService    (injected)    ← Google auth + admin check
-            └─ ShowsService   (injected)    ← Firestore CRUD for shows
+       └─ /  → HomeComponent (pages/home/: header, social rail, JSON-LD)
+            ├─ sections/hero      ← logo, Press play, next-show marquee, weather + song pairing
+            ├─ sections/music     ← newest single + all-songs grid
+            ├─ sections/live      ← upcoming shows, Add to calendar, admin editor
+            ├─ sections/kitchen   ← bio + backronym machine
+            └─ sections/contact   ← booking, social links, admin lock
 ```
 
 ## Components & directives
@@ -67,17 +65,17 @@ All are standalone (`standalone: true`) and imported directly where used.
   `deleteShow`) and helpers for URL normalization and timezone-safe date
   formatting. Reactive state is exposed as observables consumed with the
   `async` pipe: `user$`, `isAdmin$`, `shows$`.
-- **[MarqueeFullscreenComponent](src/app/marquee-fullscreen/marquee-fullscreen.component.ts)**
-  / **[MarqueeComponent](src/app/marquee/marquee.component.ts)** — presentational
-  scrolling-text tickers using CSS keyframe animations and `<ng-content>`.
+- **Design tokens** live in [styles.scss](src/styles.scss): palette, fonts
+  (Archivo Black for display, self-hosted Archivo variable `.woff` for text),
+  a five-step type scale and the shared `.chef-btn`, `.chef-card`,
+  `.section-strip` and `.block-*` classes. Components use the custom
+  properties rather than hex values.
 - **[WeatherComponent](src/app/weather/weather.component.ts)** — fetches current
   Chicago temperature from the public Open-Meteo API via `HttpClient` and maps
-  the weather code to an OpenWeatherMap icon (day or night variant via `is_day`). Self-contained (inline template +
+  the weather code to a logo-style SVG icon (`weather-icon.component.ts`). One shared fetch (`WeatherService`); the hero copy also suggests a song for the weather (`weather-pairing.ts`). Self-contained (inline template +
   styles).
-- **`[ngTilt]`** — 3D hover tilt with glare on the album covers, from the
-  `@geometricpanda/angular-tilt` package (`NgTiltModule`).
 - **[chefNames.ts](src/app/chefNames.ts)** — static list of names fed into the
-  marquees.
+  backronym machine.
 
 ## Services (data layer)
 
