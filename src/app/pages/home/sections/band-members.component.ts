@@ -34,15 +34,8 @@ const BAND_INSTAGRAM = 'bandcalledchef';
             [attr.aria-label]="m.name + ' on Instagram'"
           >
             <span class="portrait">
-              <img [src]="m.photo" [alt]="m.name" width="160" height="160" loading="lazy" decoding="async" />
-              <svg class="toque" viewBox="0 0 64 56" aria-hidden="true">
-                <path
-                  class="puff"
-                  d="M14 38c-7.5-1.2-12-7-10.6-13.4C4.9 18 11.2 14 17.6 15.6 19.4 8.4 25.4 4 32 4s12.6 4.4 14.4 11.6C52.8 14 59.1 18 60.6 24.6 62 31 57.5 36.8 50 38z"
-                />
-                <path class="pleat" d="M24 22c1 5 1.6 10 1.8 16M40 22c-1 5-1.6 10-1.8 16M32 18v20" />
-                <rect class="band" x="13" y="37" width="38" height="13" rx="2.5" />
-              </svg>
+              <img class="photo" [src]="m.photo" [alt]="m.name" width="160" height="160" loading="lazy" decoding="async" />
+              <img class="toque" src="assets/images/toque.svg" alt="" width="70" height="124" />
             </span>
             <span class="name">{{ m.name }}</span>
             @if (m.instagram) {
@@ -82,10 +75,10 @@ const BAND_INSTAGRAM = 'bandcalledchef';
       display: block;
       width: 112px;
       aspect-ratio: 1;
-      margin-top: 30px; /* headroom for the hat */
+      margin-top: 100px; /* headroom for the hat */
       margin-bottom: 0.4rem;
     }
-    img {
+    .photo {
       display: block;
       width: 100%;
       height: 100%;
@@ -99,25 +92,13 @@ const BAND_INSTAGRAM = 'bandcalledchef';
     .toque {
       position: absolute;
       left: 50%;
-      top: -42px;
-      width: 66px;
-      transform: translateX(-30%) rotate(14deg);
-      transform-origin: 30% 100%;
-      filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.35));
+      top: -102px;
+      width: 70px;
+      height: auto;
+      transform: translateX(-38%) rotate(12deg);
+      transform-origin: 40% 100%;
+      filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.4));
       transition: transform 0.28s cubic-bezier(0.3, 1.6, 0.5, 1);
-    }
-    .puff,
-    .band {
-      fill: var(--chef-white);
-      stroke: var(--chef-ink);
-      stroke-width: 2.5;
-      stroke-linejoin: round;
-    }
-    .pleat {
-      fill: none;
-      stroke: rgba(26, 20, 34, 0.28);
-      stroke-width: 2;
-      stroke-linecap: round;
     }
     .name {
       font-family: var(--font-display);
@@ -131,10 +112,10 @@ const BAND_INSTAGRAM = 'bandcalledchef';
     /* Tip of the hat on hover. */
     .cook:hover .toque,
     .cook:focus-visible .toque {
-      transform: translateX(-30%) translateY(-10px) rotate(-8deg);
+      transform: translateX(-38%) translateY(-12px) rotate(-6deg);
     }
-    .cook:hover img,
-    .cook:focus-visible img {
+    .cook:hover .photo,
+    .cook:focus-visible .photo {
       box-shadow: 0 0 0 6px var(--chef-orange);
     }
     .cook:focus-visible {
@@ -158,11 +139,11 @@ const BAND_INSTAGRAM = 'bandcalledchef';
       }
       .portrait {
         width: 88px;
-        margin-top: 24px;
+        margin-top: 78px;
       }
       .toque {
-        width: 52px;
-        top: -33px;
+        width: 54px;
+        top: -78px;
       }
     }
   `,
