@@ -127,7 +127,7 @@ header {
 }
 /* Apply dimming filter to music-header background */
 .music-header {
-  background-image: url("/assets/images/music-bg.webp");
+  background-image: url("/assets/images/music-bg.jpg");
   position: relative; /* Needed for pseudo-element positioning */
 
   &::before {
@@ -148,7 +148,7 @@ header {
   }
 }
 .albums-header {
-  background-image: url("/assets/images/live-bg-3.webp");
+  background-image: url("/assets/images/live-bg-3.jpg");
   position: relative; /* Needed for pseudo-element positioning */
 
   &::before {
@@ -170,13 +170,13 @@ header {
 }
 
 .live-header {
-  background-image: url("/assets/images/live-bg-2.webp");
+  background-image: url("/assets/images/live-bg-2.jpg");
 }
 .merch-header {
   background-image: url("/assets/images/merch-bg-2.jpg");
 }
 .about-header {
-  background-image: url("/assets/images/about-bg.webp");
+  background-image: url("/assets/images/about-bg.jpg");
   &::before {
     content: "";
     position: absolute;
@@ -194,7 +194,7 @@ header {
   }
 }
 .contact-header {
-  background-image: url("/assets/images/contact-bg.webp");
+  background-image: url("/assets/images/contact-bg.jpg");
   &::before {
     content: "";
     position: absolute;
