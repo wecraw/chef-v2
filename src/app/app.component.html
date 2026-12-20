@@ -126,7 +126,7 @@
           glare="true"
           [maxGlare]="0.5"
         >
-          <img src="assets/images/let_loose.jpg" alt="Let Loose" />
+          <img src="assets/images/let_loose.webp" alt="Let Loose" />
         </div>
       </a>
     </div>
@@ -172,7 +172,7 @@
           glare="true"
           [maxGlare]="0.5"
         >
-          <img src="assets/images/kilgore.png" alt="Album 1" />
+          <img src="assets/images/kilgore.webp" alt="Album 1" loading="lazy" />
         </div>
       </a>
       <a
@@ -187,7 +187,7 @@
           glare="true"
           [maxGlare]="0.5"
         >
-          <img src="assets/images/peach_funk.png" alt="Album 2" />
+          <img src="assets/images/peach_funk.webp" alt="Album 2" loading="lazy" />
         </div>
       </a>
       <a
@@ -202,7 +202,7 @@
           [maxGlare]="0.5"
           [scale]="1.05"
         >
-          <img src="assets/images/herbie_jam.png" alt="Album 3" />
+          <img src="assets/images/herbie_jam.webp" alt="Album 3" loading="lazy" />
         </div>
       </a>
       <a
@@ -217,7 +217,7 @@
           glare="true"
           [maxGlare]="0.5"
         >
-          <img src="assets/images/fast_johnson.png" alt="Album 4" />
+          <img src="assets/images/fast_johnson.webp" alt="Album 4" loading="lazy" />
         </div>
       </a>
       <a
@@ -232,7 +232,7 @@
           glare="true"
           [maxGlare]="0.5"
         >
-          <img src="assets/images/let_loose.jpg" alt="Album 5" />
+          <img src="assets/images/let_loose.webp" alt="Album 5" loading="lazy" />
         </div>
       </a>
     </div>
@@ -249,7 +249,10 @@
       <div class="show-item" *ngFor="let show of shows$ | async">
         <div class="show-info">
           <div class="show-name">{{ show.name }}</div>
-          <div class="show-date">{{ formatShowDate(show.date) }}</div>
+          <div class="show-date">
+            {{ formatShowDate(show.date) }}
+            <span *ngIf="isPast(show)" class="past-note">(past — hidden from visitors)</span>
+          </div>
         </div>
         <div class="show-actions">
           <span *ngIf="show.atDoor" class="door-note">Tickets at the door</span>
@@ -260,14 +263,14 @@
             rel="noopener"
             ><button class="ticket-button">Tickets</button></a
           >
-          <a
+          <button
             *ngIf="!show.atDoor && (!show.ticketsAvailable || !show.ticketUrl)"
-            class="disabled"
-            href=""
-            ><button [disabled]="true" class="ticket-button">
-              Tickets soon
-            </button></a
+            type="button"
+            disabled
+            class="ticket-button"
           >
+            Tickets soon
+          </button>
           <ng-container *ngIf="isAdmin$ | async">
             <button class="admin-btn" (click)="openEditShow(show)" title="Edit show">
               Edit

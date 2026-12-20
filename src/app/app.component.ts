@@ -8,6 +8,7 @@ import { chefNames } from './chefNames';
 import { WeatherComponent } from './weather/weather.component';
 import { AuthService } from './services/auth.service';
 import { Show, ShowsService } from './services/shows.service';
+import { combineLatest, map } from 'rxjs';
 
 @Component({
   selector: 'app-root',
@@ -38,7 +39,18 @@ export class AppComponent {
   // --- Auth / admin state ---
   readonly user$ = this.authService.user$;
   readonly isAdmin$ = this.authService.isAdmin$;
-  readonly shows$ = this.showsService.shows$;
+  /**
+   * Shows to list. Visitors only see today's and future shows; admins also
+   * see past ones (marked as past) so they can tidy them up.
+   */
+  readonly shows$ = combineLatest([
+    this.showsService.shows$,
+    this.isAdmin$,
+  ]).pipe(
+    map(([shows, isAdmin]) =>
+      isAdmin ? shows : shows.filter((s) => !this.isPast(s))
+    )
+  );
 
   /** Editor modal state for adding/editing a show. */
   editorOpen = false;
@@ -128,6 +140,15 @@ export class AppComponent {
     const trimmed = (url || '').trim();
     if (!trimmed) return '';
     return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  }
+
+  /** True if the show's date (YYYY-MM-DD) is before today, in local time. */
+  isPast(show: Show): boolean {
+    if (!show.date) return false;
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    return show.date < today;
   }
 
   /** Format an ISO date string (YYYY-MM-DD) as M/D/YY without timezone drift. */
