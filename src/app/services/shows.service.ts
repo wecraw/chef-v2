@@ -10,6 +10,7 @@ import {
   query,
   orderBy,
   serverTimestamp,
+  Timestamp,
 } from '@angular/fire/firestore';
 import { Observable } from 'rxjs';
 
@@ -26,8 +27,12 @@ export interface Show {
   source?: string;
   /** Instagram post the show was found in (sync-created shows only). */
   igPostUrl?: string;
-  /** Venue street address, e.g. "3353 N Clark St, Chicago, IL". Used for Google event listings. */
+  /** Venue street address, e.g. "3159 N Southport Ave, Chicago, IL 60657". Used for Google event listings. */
   address?: string;
+  /** Ticket price in US dollars (null/absent when unknown). Used for Google event listings. */
+  price?: number | null;
+  /** Set by Firestore when the show is first added. */
+  createdAt?: Timestamp;
 }
 
 /** Today's date as "YYYY-MM-DD" in local time. */

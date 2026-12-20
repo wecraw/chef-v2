@@ -11,12 +11,10 @@
     >
       <div class="d-flex">
         <!-- Band logo (placeholder PNG) -->
-        <img
-          src="assets/images/chef-logo.svg"
-          alt="Chef Band Logo"
+        <app-chef-logo
           class="band-logo"
           (click)="scrollToSection('main-header')"
-        />
+        ></app-chef-logo>
 
         <div class="marquee-wrapper hide-mobile">
           <div class="ticker">
@@ -60,7 +58,12 @@
 </header>
 
 <!-- SOCIAL MEDIA ICONS -->
-<div class="social-icons" #socialIcons [class.fade-out]="isSocialIconsFaded">
+<div
+  class="social-icons"
+  #socialIcons
+  [class.fade-out]="isSocialIconsFaded"
+  [class.player-open]="player.isOpen()"
+>
   <a
     href="https://open.spotify.com/artist/16FlDvM71NrgKA1Rdx1Afq?si=xB_eCvb7QJ-NRGIP4IPgpQ"
     target="_blank"
@@ -103,12 +106,21 @@
 
 <!-- FEAUTRED SECTION -->
 <div id="main-header" class="section-header music-header">
-  <div [class.fade-out]="showHeader" class="d-flex-col">
-    <img
-      src="assets/images/chef-logo.svg"
-      alt="Chef Band Logo"
-      class="band-logo-lg"
-    />
+  <div [class.fade-out]="showHeader" class="d-flex-col hero-content">
+    <app-chef-logo class="band-logo-lg" [spread]="isMobile ? 2 : 4"></app-chef-logo>
+    <button
+      type="button"
+      class="hero-play"
+      [class.on]="player.isOn()"
+      (click)="heroPlay()"
+      [attr.aria-label]="player.isOn() ? 'Pause' : 'Play C.H.E.F.'"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path *ngIf="player.isOn()" d="M6.5 5h3.5v14H6.5zM14 5h3.5v14H14z" />
+        <path *ngIf="!player.isOn()" d="M8 4.5v15l12-7.5z" />
+      </svg>
+      <span>{{ player.isOn() ? player.current()?.title : 'Press play' }}</span>
+    </button>
   </div>
 </div>
 <marquee-fullscreen class="marquee-fullscreen" id="marquee-fullscreen"
@@ -117,23 +129,24 @@
 <section>
   <div class="section-content color-block color7 featured-section" id="featured">
     <div class="album-featured">
-      <a
-        href="https://open.spotify.com/track/1sIzvVlPN5DbiI1BSVKvja?si=00f9fba27b724faf"
-        target="_blank"
+      <!-- Clicking the art also plays; the button below is the accessible control. -->
+      <div
+        class="album"
+        [class.is-current]="player.isCurrent(featured)"
+        ngTilt
+        [scale]="1.05"
+        [maxTilt]="10"
+        glare="true"
+        [maxGlare]="0.5"
+        (click)="player.toggle(featured)"
       >
-        <div
-          class="album"
-          ngTilt
-          [scale]="1.05"
-          [maxTilt]="10"
-          glare="true"
-          [maxGlare]="0.5"
-        >
-          <img src="assets/images/let_loose.webp" alt="Let Loose" />
-        </div>
-      </a>
+        <img [src]="featured.cover" [alt]="featured.title" />
+      </div>
     </div>
-    <p class="large">Let Loose</p>
+    <div class="featured-title">
+      <app-play-button [track]="featured" size="lg"></app-play-button>
+      <p class="large">{{ featured.title }}</p>
+    </div>
     <p class="small">Now Streaming</p>
     <div class="streaming-logos">
       <a
@@ -163,81 +176,34 @@
   </div>
   <div class="section-content color-block color2" id="music">
     <div class="album-grid">
-      <a
-        href="https://open.spotify.com/track/2yXUcLQFQM8PGVOW2B9sMo?si=4db3e84332f24e19"
-        target="_blank"
-      >
+      <div class="album-card" *ngFor="let track of tracks; let i = index">
         <div
           class="album"
+          [class.is-current]="player.isCurrent(track)"
           ngTilt
           [scale]="1.05"
           [maxTilt]="10"
           glare="true"
           [maxGlare]="0.5"
+          (click)="player.toggle(track)"
         >
-          <img src="assets/images/kilgore.webp" alt="Kilgore" loading="lazy" />
+          <img [src]="track.cover" [alt]="track.title" loading="lazy" />
         </div>
-      </a>
-      <a
-        href="https://open.spotify.com/track/3nokHVueV9TLQrVEwzKsu3?si=4a70dd302e27407a"
-        target="_blank"
-      >
         <div
-          class="album"
-          ngTilt
-          [scale]="1.05"
-          [maxTilt]="10"
-          glare="true"
-          [maxGlare]="0.5"
+          class="album-caption"
+          [class.is-current]="player.isCurrent(track)"
+          [class.is-playing]="player.isCurrent(track) && player.isPlaying()"
         >
-          <img src="assets/images/peach_funk.webp" alt="Peach Funk" loading="lazy" />
+          <app-play-button [track]="track"></app-play-button>
+          <div class="album-meta">
+            <span class="album-index">{{ (i + 1).toString().padStart(2, '0') }}</span>
+            <span class="album-title">{{ track.title }}</span>
+            <span class="album-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="album-leader" aria-hidden="true"></span>
+            <span class="album-year">{{ track.year }}</span>
+          </div>
         </div>
-      </a>
-      <a
-        href="https://open.spotify.com/track/3msEvJljAOEYFE9oiLu98Z?si=ba6a1e152fa64759"
-        target="_blank"
-      >
-        <div
-          class="album"
-          ngTilt
-          [maxTilt]="10"
-          glare="true"
-          [maxGlare]="0.5"
-          [scale]="1.05"
-        >
-          <img src="assets/images/herbie_jam.webp" alt="Herbie Jam" loading="lazy" />
-        </div>
-      </a>
-      <a
-        href="https://open.spotify.com/track/1PA6WpPOjmEtFqVIl3whqE?si=a7232f1d6c354efb"
-        target="_blank"
-      >
-        <div
-          class="album"
-          ngTilt
-          [scale]="1.05"
-          [maxTilt]="10"
-          glare="true"
-          [maxGlare]="0.5"
-        >
-          <img src="assets/images/fast_johnson.webp" alt="Fast Johnson" loading="lazy" />
-        </div>
-      </a>
-      <a
-        href="https://open.spotify.com/track/1sIzvVlPN5DbiI1BSVKvja?si=00f9fba27b724faf"
-        target="_blank"
-      >
-        <div
-          class="album"
-          ngTilt
-          [scale]="1.05"
-          [maxTilt]="10"
-          glare="true"
-          [maxGlare]="0.5"
-        >
-          <img src="assets/images/let_loose.webp" alt="Let Loose" loading="lazy" />
-        </div>
-      </a>
+      </div>
     </div>
   </div>
 </section>
@@ -432,14 +398,9 @@
         variety of ingredients to its sound; including funk, psychedelia, blues,
         alternative, hip hop, jazz, classic rock, and electronic.
       </p>
-      <br />
-      <hr />
-      <br />
-      <p>Cuppla'. Homies. Exchanging. Frequencies.</p>
-      <p>Chicago. Homegrown. Established. Funk.</p>
-      <p>Causing. Healthy. Enjoyable. Feelings.</p>
-      <p>Constructing. High. Energy. Fun.</p>
     </div>
+    <!-- Client-side only: spins words from chefNames.ts (and the four lines that used to sit here) -->
+    <app-backronym-machine class="backronym"></app-backronym-machine>
   </div>
 </section>
 
@@ -550,6 +511,10 @@
   </div>
 </section>
 
+<!-- Keeps the floating player from covering the bottom of the page -->
+<div class="player-spacer" *ngIf="player.isOpen()" aria-hidden="true"></div>
+<app-mini-player></app-mini-player>
+
 <!-- SHOW EDITOR MODAL (admins only) -->
 <div class="editor-overlay" *ngIf="editorOpen" (click)="closeEditor()">
   <div class="editor-modal" (click)="$event.stopPropagation()">
@@ -558,7 +523,12 @@
 
     <label>
       Name
-      <input type="text" [(ngModel)]="draft.name" placeholder="Venue / show name" />
+      <input
+        type="text"
+        [(ngModel)]="draft.name"
+        (blur)="fillVenueAddress()"
+        placeholder="Venue / show name"
+      />
     </label>
 
     <label>
@@ -567,11 +537,11 @@
     </label>
 
     <label>
-      Address <span class="optional">(optional, for Google event listings)</span>
+      Address <span class="optional">(auto-filled for known venues; for Google event listings)</span>
       <input
         type="text"
         [(ngModel)]="draft.address"
-        placeholder="3353 N Clark St, Chicago, IL"
+        placeholder="3159 N Southport Ave, Chicago, IL 60657"
       />
     </label>
 
@@ -581,6 +551,17 @@
         type="url"
         [(ngModel)]="draft.ticketUrl"
         placeholder="https://..."
+      />
+    </label>
+
+    <label>
+      Ticket price in USD <span class="optional">(optional, for Google event listings)</span>
+      <input
+        type="number"
+        min="0"
+        step="0.01"
+        [(ngModel)]="draft.price"
+        placeholder="15"
       />
     </label>
 

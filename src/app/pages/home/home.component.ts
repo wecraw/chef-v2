@@ -10,6 +10,8 @@ import { chefNames } from '../../chefNames';
 import { WeatherComponent } from '../../weather/weather.component';
 import { AuthService } from '../../services/auth.service';
 import { SeoService } from '../../services/seo.service';
+import { buildShowEvents } from '../../services/show-events';
+import { venueAddress } from '../../services/venues';
 import { RouterLink } from '@angular/router';
 import {
   Show,
@@ -18,6 +20,12 @@ import {
   isPastShow,
 } from '../../services/shows.service';
 import { map } from 'rxjs';
+import { ChefLogoComponent } from '../../music/chef-logo.component';
+import { MiniPlayerComponent } from '../../music/mini-player.component';
+import { PlayButtonComponent } from '../../music/play-button.component';
+import { PlayerService } from '../../music/player.service';
+import { FEATURED_TRACK_ID, TRACKS } from '../../music/tracks';
+import { BackronymMachineComponent } from '../../backronym/backronym-machine.component';
 
 @Component({
   selector: 'app-home',
@@ -30,6 +38,10 @@ import { map } from 'rxjs';
     WeatherComponent,
     MarqueeComponent,
     RouterLink,
+    ChefLogoComponent,
+    MiniPlayerComponent,
+    PlayButtonComponent,
+    BackronymMachineComponent,
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
@@ -37,6 +49,9 @@ import { map } from 'rxjs';
 export class HomeComponent {
   private authService = inject(AuthService);
   private showsService = inject(ShowsService);
+  readonly player = inject(PlayerService);
+  readonly tracks = TRACKS;
+  readonly featured = TRACKS.find((t) => t.id === FEATURED_TRACK_ID)!;
 
   chefNames = chefNames;
   title = 'chef-frontend';
@@ -69,9 +84,21 @@ export class HomeComponent {
     );
 
     // Publish upcoming shows as schema.org events so Google can list them.
-    this.shows$
-      .pipe(takeUntilDestroyed())
-      .subscribe((shows) => this.writeEventsJsonLd(shows));
+    // All shows are passed too, so a venue address entered on any show is reused.
+    this.showsService.shows$.pipe(takeUntilDestroyed()).subscribe((all) => {
+      this.allShows = all;
+      this.writeEventsJsonLd(all.filter((s) => !isPastShow(s)), all);
+    });
+  }
+
+  /** Every show, past and upcoming; used to reuse venue addresses. */
+  private allShows: Show[] = [];
+
+  /** Pre-fill the editor's address from the venue list when it's empty. */
+  fillVenueAddress() {
+    if (!this.draft.address?.trim()) {
+      this.draft.address = venueAddress(this.draft.name, this.allShows);
+    }
   }
 
   /** Editor modal state for adding/editing a show. */
@@ -89,6 +116,13 @@ export class HomeComponent {
   ngOnDestroy() {
     // Event data describes the home page only; drop it when navigating away.
     this.document.getElementById('shows-jsonld')?.remove();
+  }
+
+  /** Hero button: start with the featured single, then pause/resume whatever is playing. */
+  heroPlay() {
+    const current = this.player.current();
+    if (current) this.player.toggle(current);
+    else this.player.play(this.featured);
   }
 
   // --- Admin lock / auth handlers ---
@@ -117,6 +151,7 @@ export class HomeComponent {
 
   openEditShow(show: Show) {
     this.draft = { ...show };
+    this.fillVenueAddress();
     this.editorError = '';
     this.editorOpen = true;
   }
@@ -137,6 +172,13 @@ export class HomeComponent {
       data.name = data.name.trim();
       data.ticketUrl = this.normalizeUrl(data.ticketUrl);
       data.address = (data.address ?? '').trim();
+      // Firestore rejects undefined; store null when no valid price was entered.
+      const price = Number(data.price);
+      data.price =
+        data.price === null || data.price === undefined || (data.price as unknown) === '' ||
+        !Number.isFinite(price) || price < 0
+          ? null
+          : price;
       if (id) {
         await this.showsService.updateShow(id, data);
       } else {
@@ -165,45 +207,12 @@ export class HomeComponent {
    * as schema.org MusicEvents. Shows without an address still get an entry,
    * but Google needs an address to show them in event results.
    */
-  private writeEventsJsonLd(shows: Show[]) {
+  private writeEventsJsonLd(shows: Show[], allShows: Show[] = shows) {
     const id = 'shows-jsonld';
     this.document.getElementById(id)?.remove();
     if (!shows.length) return;
 
-    const events = shows.map((show) => {
-      const ticketUrl =
-        !show.atDoor && show.ticketsAvailable && show.ticketUrl
-          ? this.normalizeUrl(show.ticketUrl)
-          : '';
-      return {
-        '@context': 'https://schema.org',
-        '@type': 'MusicEvent',
-        name: `C.H.E.F. at ${show.name}`,
-        startDate: show.date,
-        eventStatus: 'https://schema.org/EventScheduled',
-        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-        location: {
-          '@type': 'Place',
-          name: show.name,
-          ...(show.address ? { address: show.address } : {}),
-        },
-        performer: {
-          '@type': 'MusicGroup',
-          name: 'C.H.E.F.',
-          url: 'https://bandcalledchef.com/',
-        },
-        image: ['https://bandcalledchef.com/assets/images/og-image.jpg'],
-        ...(ticketUrl
-          ? {
-              offers: {
-                '@type': 'Offer',
-                url: ticketUrl,
-                availability: 'https://schema.org/InStock',
-              },
-            }
-          : {}),
-      };
-    });
+    const events = buildShowEvents(shows, allShows);
 
     const script = this.document.createElement('script');
     script.type = 'application/ld+json';

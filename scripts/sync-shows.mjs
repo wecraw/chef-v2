@@ -5,7 +5,11 @@
  * Usage:  node scripts/sync-shows.mjs <candidates.json> [--dry-run]
  *
  * candidates.json is an array of:
- *   { name, date: "YYYY-MM-DD", ticketUrl?, ticketsAvailable?, atDoor?, igPostUrl? }
+ *   { name, date: "YYYY-MM-DD", ticketUrl?, ticketsAvailable?, atDoor?, igPostUrl?, price? }
+ *
+ * `price` (USD; a number or text like "$15") is fill-only: it's written when
+ * the script creates a show, or added to a show it manages that has no price
+ * yet. It never overwrites a price that's already set.
  *
  * Policy: add + update, never delete.
  *   - Past dates are ignored.
@@ -45,7 +49,9 @@ const headers = {
 
 // ---- Firestore value encoding ------------------------------------------------
 const enc = (v) => {
+  if (v === null) return { nullValue: null };
   if (typeof v === 'boolean') return { booleanValue: v };
+  if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
   if (v && typeof v === 'object') {
     return { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, enc(x)])) } };
   }
@@ -53,7 +59,10 @@ const enc = (v) => {
 };
 const dec = (f) => {
   if (!f) return undefined;
+  if ('nullValue' in f) return null;
   if ('booleanValue' in f) return f.booleanValue;
+  if ('integerValue' in f) return Number(f.integerValue);
+  if ('doubleValue' in f) return f.doubleValue;
   if ('stringValue' in f) return f.stringValue;
   if ('timestampValue' in f) return f.timestampValue;
   if ('mapValue' in f) return Object.fromEntries(Object.entries(f.mapValue.fields ?? {}).map(([k, x]) => [k, dec(x)]));
@@ -77,6 +86,18 @@ const normalizeUrl = (url) => {
   return /^https?:\/\//i.test(t) ? t : `https://${t}`;
 };
 
+/**
+ * "$15", "15.00", 15 -> 15; "$10-$15" -> 10 (the first price); "Free" -> 0;
+ * anything without a price -> null.
+ */
+const parsePrice = (p) => {
+  if (typeof p === 'number') return Number.isFinite(p) && p >= 0 ? Math.round(p * 100) / 100 : null;
+  const text = String(p ?? '');
+  if (/\bfree\b/i.test(text)) return 0;
+  const m = text.match(/\d+(?:\.\d{1,2})?/);
+  return m ? Number(m[0]) : null;
+};
+
 function clean(c) {
   const ticketUrl = normalizeUrl(c.ticketUrl);
   const atDoor = !!c.atDoor;
@@ -87,6 +108,7 @@ function clean(c) {
     ticketsAvailable: c.ticketsAvailable ?? (!!ticketUrl && !atDoor),
     atDoor,
     igPostUrl: c.igPostUrl || '',
+    price: parsePrice(c.price),
   };
 }
 
@@ -133,9 +155,10 @@ for (const c of candidates) {
       igPostUrl: enc(c.igPostUrl),
       igSynced: enc(data),
       createdAt: { timestampValue: new Date().toISOString() },
+      ...(c.price !== null ? { price: enc(c.price) } : {}),
     };
     if (!dryRun) await api('POST', `${BASE}/shows`, { fields });
-    log.added.push(label);
+    log.added.push(c.price !== null ? `${label} (price $${c.price})` : label);
     continue;
   }
 
@@ -156,7 +179,10 @@ for (const c of candidates) {
   if (c.atDoor) next.atDoor = true;
   if (c.ticketUrl || c.atDoor) next.ticketsAvailable = c.ticketsAvailable;
 
-  if (same(next, pick(cur))) {
+  // Price is fill-only: add it when the show has none, never replace one.
+  const fillPrice = c.price !== null && (cur.price === undefined || cur.price === null || cur.price === '');
+
+  if (same(next, pick(cur)) && !fillPrice) {
     log.unchanged.push(label);
     continue;
   }
@@ -165,10 +191,14 @@ for (const c of candidates) {
     ...Object.fromEntries(Object.entries(next).map(([k, v]) => [k, enc(v)])),
     igSynced: enc(next),
     ...(c.igPostUrl ? { igPostUrl: enc(c.igPostUrl) } : {}),
+    ...(fillPrice ? { price: enc(c.price) } : {}),
   };
   const mask = Object.keys(fields).map((k) => `updateMask.fieldPaths=${k}`).join('&');
   if (!dryRun) await api('PATCH', `https://firestore.googleapis.com/v1/${match.path}?${mask}`, { fields });
-  const diff = FIELDS.filter((k) => (cur[k] ?? '') !== (next[k] ?? '')).join(', ');
+  const diff = [
+    ...FIELDS.filter((k) => (cur[k] ?? '') !== (next[k] ?? '')),
+    ...(fillPrice ? [`price $${c.price}`] : []),
+  ].join(', ');
   log.updated.push(`${label} (${diff})`);
 }
 
