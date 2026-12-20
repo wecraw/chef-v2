@@ -24,48 +24,50 @@
       <span>{{ player.isOn() ? player.current()?.title : 'Press play' }}</span>
     </button>
 
-    <!-- Next show, as a printed concert ticket with a tear-off stub.
-         Same size while loading so nothing jumps. -->
-    <div class="ticket" [class.loading]="next() === undefined" aria-live="polite">
-      <div class="ticket-main">
-        @if (next(); as show) {
-          <p class="admit"><span>Admit one</span><span>Next show</span></p>
-          <p class="presents">C.H.E.F. live at</p>
-          <p class="venue">{{ show.name }}</p>
-          <p class="when">
-            <span>{{ marqueeDate(show.date).day }}</span>
-            <span class="dot" aria-hidden="true"></span>
-            <span>{{ marqueeDate(show.date).month }} {{ marqueeDate(show.date).date }}</span>
-            <span class="dot" aria-hidden="true"></span>
-            <span>{{ marqueeDate(show.date).year }}</span>
-            <em>{{ countdown(show.date) }}</em>
-          </p>
-          <div class="actions">
-            @if (hasTickets(show)) {
-              <a class="tix" [href]="ticketHref(show)" target="_blank" rel="noopener">Get tickets</a>
-            } @else if (show.atDoor) {
-              <span class="door">Tickets at the door</span>
-            }
-            <button type="button" class="cal" (click)="addToCalendar(show)">+ Add to calendar</button>
-          </div>
-        } @else if (next() === null) {
-          <p class="admit"><span>Admit one</span><span>Next show</span></p>
-          <p class="presents">C.H.E.F. live at</p>
-          <p class="venue">To be announced</p>
-          <div class="actions">
-            <a class="tix" [href]="instagramUrl" target="_blank" rel="noopener">Follow &#64;bandcalledchef</a>
-          </div>
-        }
+    <!-- Next show, as a diner guest check torn off the pad and filled in
+         by hand. Same size while loading so nothing jumps. -->
+    <div class="check" [class.loading]="next() === undefined" aria-live="polite">
+      <p class="check-head">
+        <span>Guest check</span>
+        <span class="check-no">No. {{ next() ? serial(next()!.date) : '0000' }}</span>
+      </p>
+      <div class="check-meta">
+        <span><small>Date</small><b>{{ next() ? shortDate(next()!.date) : '' }}</b></span>
+        <span><small>Table</small><b>Front row</b></span>
+        <span><small>Server</small><b>C.H.E.F.</b></span>
       </div>
-      <!-- Stub: a serial number from the date and a "barcode" of the logo's meter bars -->
-      <div class="ticket-stub" aria-hidden="true">
-        <span class="serial">No. {{ next() ? serial(next()!.date) : '0000' }}</span>
-        <span class="bars">
-          @for (h of barHeights; track $index) {
-            <i [style.height.%]="h"></i>
+
+      @if (next(); as show) {
+        <p class="line"><span class="qty">1</span><span class="item venue">Live at {{ show.name }}</span></p>
+        <p class="line">
+          <span class="qty"></span>
+          <span class="item">
+            {{ marqueeDate(show.date).day }}, {{ marqueeDate(show.date).month }} {{ marqueeDate(show.date).date }}
+            {{ marqueeDate(show.date).year }}
+          </span>
+        </p>
+        <p class="line total">
+          <span class="qty"></span>
+          <span class="label">Next show</span>
+          <span class="circled">{{ countdown(show.date) }}</span>
+        </p>
+        <div class="actions">
+          @if (hasTickets(show)) {
+            <a class="tix" [href]="ticketHref(show)" target="_blank" rel="noopener">Get tickets</a>
+          } @else if (show.atDoor) {
+            <span class="door">Tickets at the door</span>
           }
-        </span>
-      </div>
+          <button type="button" class="cal" (click)="addToCalendar(show)">+ Add to calendar</button>
+        </div>
+      } @else if (next() === null) {
+        <p class="line"><span class="qty">1</span><span class="item venue">Next show: coming soon</span></p>
+        <p class="line"><span class="qty"></span><span class="item">Ask your server</span></p>
+        <div class="actions">
+          <a class="tix" [href]="instagramUrl" target="_blank" rel="noopener">Follow &#64;bandcalledchef</a>
+        </div>
+      }
+
+      <p class="check-foot" aria-hidden="true">Thank you · Call again</p>
     </div>
   </div>
 </section>

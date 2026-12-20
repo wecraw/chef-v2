@@ -41,12 +41,14 @@ export class HeroSectionComponent implements AfterViewInit, OnDestroy {
 
   readonly marqueeDate = marqueeDate;
 
-  /** Bars of the stub's barcode: the logo's level meters, frozen. */
-  readonly barHeights = [38, 62, 100, 74, 46, 88, 30, 66, 100, 52, 80, 40];
-
-  /** Ticket number from the show date: Jan 8 → "0108". */
+  /** Check number from the show date: Jan 8 → "0108". */
   serial(iso: string): string {
     return iso.slice(5, 10).replace('-', '');
+  }
+
+  /** Date as a server would scribble it: 2027-01-08 → "1/8/27". */
+  shortDate(iso: string): string {
+    return `${+iso.slice(5, 7)}/${+iso.slice(8, 10)}/${iso.slice(2, 4)}`;
   }
 
   /** "FRI JAN 8" */

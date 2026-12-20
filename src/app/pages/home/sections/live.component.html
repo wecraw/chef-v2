@@ -5,35 +5,36 @@
 
   <div class="color-block block-ink">
     <div class="shows">
-      <!-- A gig handbill taped to the wall -->
-      <div class="handbill">
-        <span class="tape left" aria-hidden="true"></span>
-        <span class="tape right" aria-hidden="true"></span>
-        <p class="bill-head">
-          <span>C.H.E.F.</span>
-          <span class="bill-sub">Live in Chicago</span>
-        </p>
+      <!-- Upcoming shows, printed like a diner menu: venue, dot leaders, date -->
+      <div class="menu">
+        <header class="menu-head">
+          <p class="menu-kicker">C.H.E.F. live · Chicago, IL</p>
+          <p class="menu-title">Reservations</p>
+          <p class="menu-sub">Now seating. Funk served hot.</p>
+        </header>
         <ol class="show-list">
           @for (show of shows$ | async; track show.id) {
             <li class="show-item">
-              <time class="show-date" [attr.datetime]="show.date">
-                <span class="mon">{{ marqueeDate(show.date).month }}</span>
-                <span class="dd">{{ marqueeDate(show.date).dd }}</span>
-              </time>
-              <div class="show-info">
-                <div class="show-day">{{ marqueeDate(show.date).day }} · {{ countdown(show.date) }}</div>
-                <div class="show-name">{{ show.name }}</div>
-                @if (address(show); as addr) {
-                  <div class="addr">{{ addr }}</div>
-                }
+              <div class="show-line">
+                <span class="show-name">{{ show.name }}</span>
+                <span class="leader" aria-hidden="true"></span>
+                <time class="show-date" [attr.datetime]="show.date">
+                  {{ marqueeDate(show.date).day }} {{ marqueeDate(show.date).month }} {{ marqueeDate(show.date).date }}
+                </time>
               </div>
+              <p class="show-desc">
+                @if (address(show); as addr) {
+                  {{ addr }} ·
+                }
+                <em>{{ countdown(show.date) }}</em>
+              </p>
               <div class="show-actions">
                 @if (show.atDoor) {
-                  <span class="stamp quiet">At the door</span>
+                  <span class="quiet">Pay at the door</span>
                 } @else if (hasTickets(show)) {
-                  <a class="stamp" [href]="normalizeUrl(show.ticketUrl)" target="_blank" rel="noopener">Tickets</a>
+                  <a class="tix" [href]="normalizeUrl(show.ticketUrl)" target="_blank" rel="noopener">Get tickets</a>
                 } @else {
-                  <span class="stamp quiet">Tickets soon</span>
+                  <span class="quiet">Tickets soon</span>
                 }
                 <button
                   type="button"
@@ -52,7 +53,7 @@
               </div>
             </li>
           } @empty {
-            <li class="no-shows">New dates coming soon.</li>
+            <li class="no-shows">Kitchen's closed. New dates coming soon.</li>
           }
         </ol>
         <a routerLink="/past-shows" class="past-shows-link">Every past show &rarr;</a>

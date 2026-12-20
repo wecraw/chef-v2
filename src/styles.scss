@@ -18,6 +18,16 @@
   font-display: swap;
 }
 
+/* Pen face: Caveat SemiBold, Latin subset. Only for handwriting on the
+ * diner pieces (guest check, specials board). */
+@font-face {
+  font-family: "Caveat";
+  src: url("/assets/fonts/caveat-semibold.woff") format("woff");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* Palette, by role */
   --chef-orange: #ff8200; /* brand: actions, playing state */
@@ -49,6 +59,7 @@
   /* Fonts */
   --font-display: "Archivo Black", "Arial Black", sans-serif;
   --font-text: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-pen: "Caveat", "Bradley Hand", "Segoe Print", cursive;
 
   /* Type scale: five steps, each with a fixed line height */
   --step--1: 0.8125rem; /* 13px: labels, captions, meta */

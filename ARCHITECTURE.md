@@ -66,7 +66,9 @@ All are standalone (`standalone: true`) and imported directly where used.
   formatting. Reactive state is exposed as observables consumed with the
   `async` pipe: `user$`, `isAdmin$`, `shows$`.
 - **Design tokens** live in [styles.scss](src/styles.scss): palette, fonts
-  (Archivo Black for display, self-hosted Archivo variable `.woff` for text),
+  (Archivo Black for display, self-hosted Archivo variable `.woff` for text,
+  self-hosted Caveat `.woff` as `--font-pen` for handwriting on the diner
+  pieces: the hero's guest check and the specials board),
   a five-step type scale and the shared `.chef-btn`, `.chef-card`,
   `.section-strip` and `.block-*` classes. Components use the custom
   properties rather than hex values.
