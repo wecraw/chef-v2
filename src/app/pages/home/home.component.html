@@ -272,10 +272,10 @@
             Tickets soon
           </button>
           <ng-container *ngIf="isAdmin$ | async">
-            <button class="admin-btn" (click)="openEditShow(show)" title="Edit show">
+            <button class="admin-btn admin-only" (click)="openEditShow(show)" title="Edit show (admin only)">
               Edit
             </button>
-            <button class="admin-btn delete" (click)="deleteShow(show)" title="Delete show">
+            <button class="admin-btn admin-only delete" (click)="deleteShow(show)" title="Delete show (admin only)">
               Delete
             </button>
           </ng-container>
@@ -286,13 +286,43 @@
         No upcoming shows right now — check back soon.
       </div>
 
-      <button
-        *ngIf="isAdmin$ | async"
-        class="admin-btn add-show"
-        (click)="openAddShow()"
-      >
-        + Add show
-      </button>
+      <!-- ADMIN PANEL: only rendered for admins -->
+      <div class="admin-panel" *ngIf="isAdmin$ | async">
+        <div class="admin-tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          Admin only · visitors don't see this
+        </div>
+
+        <button class="admin-btn add-show" (click)="openAddShow()">+ Add show</button>
+
+        <details class="past-drawer" *ngIf="pastShows$ | async as pastShows">
+          <summary>
+            Past shows ({{ pastShows.length }})
+            <span class="drawer-hint">hidden from the Live list</span>
+          </summary>
+          <div class="drawer-body">
+            <div class="show-item past" *ngFor="let show of pastShows">
+              <div class="show-info">
+                <div class="show-name">{{ show.name }}</div>
+                <div class="show-date">{{ formatShowDate(show.date) }}</div>
+              </div>
+              <div class="show-actions">
+                <button class="admin-btn" (click)="openEditShow(show)" title="Edit show">
+                  Edit
+                </button>
+                <button class="admin-btn delete" (click)="deleteShow(show)" title="Delete show">
+                  Delete
+                </button>
+              </div>
+            </div>
+            <div class="no-shows" *ngIf="pastShows.length === 0">No past shows.</div>
+          </div>
+        </details>
+      </div>
 
       <a routerLink="/past-shows" class="past-shows-link">Past shows &rarr;</a>
     </div>
@@ -523,6 +553,7 @@
 <!-- SHOW EDITOR MODAL (admins only) -->
 <div class="editor-overlay" *ngIf="editorOpen" (click)="closeEditor()">
   <div class="editor-modal" (click)="$event.stopPropagation()">
+    <div class="admin-tag">Admin only</div>
     <h2>{{ draft.id ? 'Edit show' : 'Add show' }}</h2>
 
     <label>

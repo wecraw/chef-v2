@@ -52,6 +52,10 @@ export class HomeComponent {
   readonly shows$ = this.showsService.shows$.pipe(
     map((shows) => shows.filter((s) => !isPastShow(s)))
   );
+  /** Past shows, newest first, for the admin-only drawer under "Add show". */
+  readonly pastShows$ = this.showsService.shows$.pipe(
+    map((shows) => shows.filter((s) => isPastShow(s)).reverse())
+  );
 
   private document = inject(DOCUMENT);
 
