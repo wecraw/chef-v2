@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
 import { BackronymMachineComponent } from '../../../backronym/backronym-machine.component';
+import { BandMembersComponent } from './band-members.component';
 
-/** About the band: the bio and the backronym machine. */
+/** About the band: the bio, the members and the backronym machine. */
 @Component({
   selector: 'app-kitchen-section',
   standalone: true,
-  imports: [BackronymMachineComponent],
+  imports: [BackronymMachineComponent, BandMembersComponent],
   template: `
     <section id="kitchen" aria-labelledby="kitchen-heading">
       <!-- #about kept as an anchor so old links still land here -->
@@ -19,6 +20,7 @@ import { BackronymMachineComponent } from '../../../backronym/backronym-machine.
           ingredients to its sound, including funk, psychedelia, blues, alternative, hip hop, jazz,
           classic rock, and electronic.
         </p>
+        <app-band-members class="members"></app-band-members>
         <!-- Client-side only: spins words from chefNames.ts -->
         <app-backronym-machine class="backronym"></app-backronym-machine>
       </div>
@@ -44,6 +46,9 @@ import { BackronymMachineComponent } from '../../../backronym/backronym-machine.
       font-weight: 500;
       text-align: center;
       text-wrap: pretty;
+    }
+    .members {
+      margin-top: 2.5rem;
     }
     .backronym {
       margin: 2.5rem auto 0.5rem;
