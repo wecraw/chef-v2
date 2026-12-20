@@ -139,7 +139,7 @@
   display: flex;
   align-items: center;
   gap: 1rem;
-  margin: 0.7rem 0 1.4rem;
+  margin: 0 0 1.4rem;
 
   h3 {
     margin: 0;
@@ -152,10 +152,6 @@
     min-width: 0;
     color: var(--chef-ink);
   }
-}
-
-.featured-text > .label {
-  color: var(--chef-tomato);
 }
 
 .listen {
@@ -334,7 +330,7 @@
   .featured-title {
     flex-wrap: wrap;
     gap: 0.6rem 0.75rem;
-    margin: 0.4rem 0 0.9rem;
+    margin: 0 0 0.9rem;
     h3 {
       font-size: clamp(1.35rem, 4.6vw, 2rem);
     }
@@ -377,7 +373,7 @@
   .featured-title {
     flex-wrap: nowrap;
     gap: 0.85rem;
-    margin: 0.5rem 0 1.25rem;
+    margin: 0 0 1.25rem;
     h3 {
       font-size: clamp(1.6rem, 8vw, 2.1rem);
       overflow-wrap: normal;
