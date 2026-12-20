@@ -1,4 +1,13 @@
-import { ChangeDetectorRef, Component, ElementRef, QueryList, ViewChildren, inject } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  OnDestroy,
+  QueryList,
+  ViewChildren,
+  inject,
+} from '@angular/core';
 import { chefNames } from '../chefNames';
 
 const LETTERS = ['C', 'H', 'E', 'F'] as const;
@@ -27,6 +36,13 @@ const OFFICIAL = [...chefNames, ...ABOUT_LINES]
   .map(chefWords)
   .filter((w): w is string[] => w !== null);
 const POOLS = LETTERS.map((_, i) => [...new Set(OFFICIAL.map((w) => w[i]))]);
+
+/**
+ * The line the board lands on the first time it comes into view. Keep it
+ * in step with og:title in src/index.html, so the board matches the link
+ * preview people arrived from.
+ */
+const FEATURED = chefWords('Chicago Homegrown Established Funk')!;
 
 /** How often a spin lands on one of the band's own lines, all four words. */
 const JACKPOT_CHANCE = 0.1;
@@ -61,6 +77,7 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
           }
         </p>
 
+        <div class="menu">
         <div class="rows" aria-hidden="true">
           @for (reel of reels; track reel.letter) {
             <div class="reel-row">
@@ -80,6 +97,23 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
           }
         </div>
 
+        <!-- A note tacked to the felt: tap it to change the board. -->
+        <button
+          type="button"
+          class="note"
+          [class.turning]="spinning"
+          aria-label="Change what C.H.E.F. stands for"
+          [disabled]="spinning"
+          (click)="spin()"
+        >
+          <span class="tack" aria-hidden="true"></span>
+          <svg class="refresh" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" />
+            <path d="M18.2 3.2v3.9h-3.9" />
+          </svg>
+        </button>
+        </div>
+
         <p class="board-foot" aria-hidden="true">Served all day · No substitutions</p>
       </div>
 
@@ -88,15 +122,6 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
           C.H.E.F.: {{ phrase }}.
         }
       </p>
-    </div>
-
-    <div class="controls">
-      <button type="button" class="chef-btn spin" (click)="spin()" [disabled]="spinning">
-        {{ spinning ? 'Changing the board…' : 'New specials' }}
-      </button>
-      <button type="button" class="chef-btn ghost share" (click)="share()" [disabled]="spinning">
-        {{ shareLabel }}
-      </button>
     </div>
   `,
   styles: `
@@ -235,20 +260,90 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       white-space: nowrap;
     }
 
-    .controls {
+    /* The words plus the note pinned beside them */
+    .menu {
       display: flex;
+      align-items: stretch;
       justify-content: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 1.4rem;
+      gap: 0.6rem;
     }
-    .spin {
-      min-width: 12.5rem;
-      justify-content: center;
+    .menu .rows {
+      margin: 0;
+      width: min(100% - 3.6rem, 9em);
     }
-    .controls .chef-btn:disabled {
-      opacity: 0.6;
+
+    /* Paper note pinned to the felt, a little crooked */
+    .note {
+      --size: 3.6rem;
+      position: relative;
+      flex: none;
+      align-self: center;
+      display: grid;
+      place-items: center;
+      width: var(--size);
+      height: var(--size);
+      padding: 0;
+      border: 0;
+      border-radius: 1px 2px 3px 1px;
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 40%),
+        linear-gradient(180deg, #fbf3e3, var(--chef-cream) 70%, #e9d9bd);
+      color: var(--chef-ink);
+      box-shadow:
+        2px 6px 10px -2px rgba(0, 0, 0, 0.75),
+        inset 0 -6px 8px -6px rgba(120, 80, 30, 0.35);
+      rotate: 4deg;
+      cursor: pointer;
+      transition: rotate 0.25s ease, translate 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .note:hover:not(:disabled) {
+      rotate: -2deg;
+      translate: 0 -2px;
+    }
+    .note:active:not(:disabled) {
+      translate: 0 1px;
+    }
+    .note:disabled {
       cursor: default;
+    }
+    .note:focus-visible {
+      outline: 2px solid var(--chef-mustard);
+      outline-offset: 4px;
+    }
+    /* Push pin */
+    .tack {
+      position: absolute;
+      top: -0.35rem;
+      left: 50%;
+      width: 0.8rem;
+      height: 0.8rem;
+      margin-left: -0.4rem;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffb59f 0 12%, var(--chef-tomato) 45%, #8f2414 95%);
+      box-shadow: 1px 3px 3px rgba(0, 0, 0, 0.6);
+    }
+    .refresh {
+      width: 58%;
+      height: 58%;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .note.turning .refresh {
+      animation: turn 0.9s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+    }
+    @keyframes turn {
+      to {
+        rotate: 360deg;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .note.turning .refresh {
+        animation: none;
+      }
     }
 
     .sr-only {
@@ -276,23 +371,62 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       .rows {
         font-size: 1.65rem;
       }
+      .menu {
+        gap: 0.35rem;
+      }
+      .note {
+        --size: 2.9rem;
+      }
     }
   `,
 })
-export class BackronymMachineComponent {
+export class BackronymMachineComponent implements AfterViewInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private observer?: IntersectionObserver;
+  private readonly reduceMotion =
+    typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  /** Whether the board gets an opening spin when it first comes into view. */
+  private readonly opens = !this.reduceMotion && typeof IntersectionObserver !== 'undefined';
 
   @ViewChildren('strip') private strips!: QueryList<ElementRef<HTMLElement>>;
 
-  reels: Reel[] = chefWords('Chicago Homegrown Established Funk')!.map((word, i) => ({
-    letter: LETTERS[i],
-    word,
-    strip: [word],
-  }));
+  /**
+   * Until it comes into view the board shows a random line, so the first
+   * spin has somewhere to go. Without an opening spin (reduced motion, or
+   * no IntersectionObserver) it starts on the featured line.
+   */
+  reels: Reel[] = FEATURED.map((featured, i) => {
+    let word = featured;
+    while (this.opens && word === featured && POOLS[i].length > 1) word = pick(POOLS[i]);
+    return { letter: LETTERS[i], word, strip: [word] };
+  });
   spinning = false;
-  /** Phones get the share sheet; elsewhere this copies the line. */
-  private readonly defaultShareLabel = typeof navigator !== 'undefined' && 'share' in navigator ? 'Share' : 'Copy';
-  shareLabel = this.defaultShareLabel;
+
+  /** The first time most of the board is on screen, spin it onto the featured line. */
+  ngAfterViewInit() {
+    if (!this.opens) return;
+    this.observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        this.observer?.disconnect();
+        this.spin(FEATURED);
+      },
+      { threshold: 0.6 }
+    );
+    this.observer.observe(this.host.nativeElement.querySelector('.board')!);
+  }
+
+  ngOnDestroy() {
+    this.observer?.disconnect();
+  }
+
+  private setWords(words: string[]) {
+    this.reels.forEach((r, i) => {
+      r.word = words[i];
+      r.strip = [r.word];
+    });
+  }
 
   /** The board's heading, one plastic letter at a time (spaces kept). */
   readonly headLetters = [...'Today’s specials'];
@@ -306,13 +440,16 @@ export class BackronymMachineComponent {
     return this.reels.map((r) => r.word).join(' ');
   }
 
-  async spin() {
+  /** Spin the board, onto the given words or else a random line. */
+  async spin(words?: string[]) {
     if (this.spinning) return;
+    // A tap before the board has had its opening spin counts as that spin.
+    this.observer?.disconnect();
     this.spinning = true;
-    this.shareLabel = this.defaultShareLabel;
 
-    const targets =
-      Math.random() < JACKPOT_CHANCE
+    const targets = words
+      ? words
+      : Math.random() < JACKPOT_CHANCE
         ? pick(OFFICIAL)
         : this.reels.map((r, i) => {
             let word = pick(POOLS[i]);
@@ -320,8 +457,7 @@ export class BackronymMachineComponent {
             return word;
           });
 
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (!reduceMotion) {
+    if (!this.reduceMotion) {
       // Fill each spinning reel with a run of words ending on its target.
       // Later reels run longer so they stop one after another.
       this.reels.forEach((r, i) => {
@@ -352,27 +488,9 @@ export class BackronymMachineComponent {
       this.cdr.detectChanges();
       animations.forEach((a) => a.cancel());
     } else {
-      this.reels.forEach((r, i) => {
-        r.word = targets[i];
-        r.strip = [r.word];
-      });
+      this.setWords(targets);
     }
 
     this.spinning = false;
-  }
-
-  async share() {
-    const text = `C.H.E.F. = ${this.phrase}`;
-    try {
-      if (navigator.share) {
-        await navigator.share({ text, url: 'https://bandcalledchef.com/' });
-        return;
-      }
-      await navigator.clipboard.writeText(`${text} · bandcalledchef.com`);
-      this.shareLabel = 'Copied!';
-    } catch (err: any) {
-      // Closing the share sheet is not an error worth showing.
-      if (err?.name !== 'AbortError') this.shareLabel = "Couldn't copy";
-    }
   }
 }
