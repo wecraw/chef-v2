@@ -21,22 +21,28 @@ contact) with a small admin surface for managing the live-shows listing.
 
 ## Application shape
 
-This is effectively a **one-page app**. The router is configured but empty
-([app.routes.ts](src/app/app.routes.ts) exports `[]`); navigation is in-page
-smooth-scroll to section anchors (`#music`, `#live`, `#merch`, `#about`,
-`#contact`). Everything renders inside a single root component.
+The site is mostly a **one-page app** with one extra route. The root
+`AppComponent` is just a `<router-outlet>`. [app.routes.ts](src/app/app.routes.ts)
+maps `/` to `HomeComponent` (the long-scroll page, navigated by in-page
+smooth-scroll to `#music`, `#live`, `#about`, `#contact`) and `/past-shows` to a
+lazy-loaded `PastShowsComponent`. Unknown paths redirect to `/`. The router
+has anchor scrolling on, so `/#live` lands on the Live section. The host
+(AWS Amplify) rewrites unknown paths to `index.html`, so deep links work.
 
 ```
 main.ts
-  └─ bootstrapApplication(AppComponent, appConfig)
+  └─ bootstrapApplication(AppComponent, appConfig)   ← <router-outlet> only
        │
        ├─ appConfig (app.config.ts)
-       │    provideRouter(routes)          ← empty routes
+       │    provideRouter(routes, withInMemoryScrolling(...))
        │    provideFirebaseApp(initializeApp(firebaseConfig))
        │    provideAuth(getAuth())
        │    provideFirestore(getFirestore())
        │
-       └─ AppComponent (app.component.{ts,html,scss})
+       ├─ /past-shows → PastShowsComponent (pages/past-shows/, lazy)
+       │    └─ past shows (venue + date) grouped by year, newest first
+       │
+       └─ /  → HomeComponent (pages/home/home.component.{ts,html,scss})
             ├─ MarqueeFullscreenComponent   ← full-width scrolling ticker
             ├─ MarqueeComponent             ← inline scrolling ticker
             ├─ WeatherComponent             ← Chicago weather via Open-Meteo
@@ -50,7 +56,11 @@ main.ts
 
 All are standalone (`standalone: true`) and imported directly where used.
 
-- **[AppComponent](src/app/app.component.ts)** — the whole page. Holds layout
+- **[PastShowsComponent](src/app/pages/past-shows/past-shows.component.ts)** —
+  the `/past-shows` archive. Lists shows dated before today (no ticket info),
+  grouped by year. Admins get a Delete button on each row. The Live section
+  on the home page shows only today's and future shows, and links here.
+- **[HomeComponent](src/app/pages/home/home.component.ts)** — the whole home page. Holds layout
   state (mobile detection, mobile menu, header fade on scroll, social-icon
   fade) driven by `@HostListener` on `window:scroll`/`window:resize`. Also owns
   the **admin show-editor modal** (`draft`, `editorOpen`, `saveShow`,
@@ -86,7 +96,9 @@ Both are `providedIn: 'root'` singletons that wrap `@angular/fire`.
   - `addShow` / `updateShow` / `deleteShow` — Firestore writes. New docs get a
     `serverTimestamp()` `createdAt`.
   - Defines the **`Show`** interface (`name`, ISO `date`, `ticketUrl`,
-    `ticketsAvailable`, optional `atDoor`).
+    `ticketsAvailable`, optional `atDoor` and `address`). `HomeComponent`
+    publishes upcoming shows as schema.org `MusicEvent` JSON-LD in `<head>`
+    (removed on leaving the page); Google needs `address` to list an event.
 
 ## Data model (Firestore)
 
@@ -115,7 +127,7 @@ Firestore rules + admin allowlist.
 
 ## Admin flow
 
-1. A visitor clicks the lock affordance → `AppComponent.onLockClick` →
+1. A visitor clicks the lock affordance → `HomeComponent.onLockClick` →
    `AuthService.loginWithGoogle()` (Google popup).
 2. `isAdmin$` resolves by checking `admins/{email}` in Firestore.
 3. When `isAdmin$` is true, the template (`*ngIf="isAdmin$ | async"`) reveals
@@ -129,8 +141,13 @@ Firestore rules + admin allowlist.
 - `npm start` → `ng serve` (dev server).
 - `npm run build` → `ng build` to `dist/chef-frontend` (production config has
   output hashing and bundle budgets; see [angular.json](angular.json)).
+- Hosting: AWS Amplify (app `chef-v2`, us-west-2) builds and deploys on every
+  push to `main` and serves bandcalledchef.com. Its SPA rewrite rule only
+  passes listed file extensions (css, gif, ico, jpg, js, png, txt, svg, woff,
+  ttf, map, json, webp); any other extension gets `index.html` back, so add it
+  to the rule before using it.
 - Firebase config: [firebase.json](firebase.json) wires the Firestore rules and
   indexes; [.firebaserc](.firebaserc) pins the default project
-  `chef-band-site`. Deploy via the Firebase CLI.
+  `chef-band-site`. Deploy rules/indexes via the Firebase CLI.
 - Tests: Karma + Jasmine (`npm test`); `.spec.ts` files accompany the
   components/directive.

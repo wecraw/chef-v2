@@ -1,0 +1,36 @@
+<header class="top-bar">
+  <a routerLink="/" aria-label="C.H.E.F. home">
+    <img src="assets/images/chef-logo.svg" alt="Chef Band Logo" class="band-logo" />
+  </a>
+  <a routerLink="/" fragment="live" class="back-link">&larr; Upcoming shows</a>
+</header>
+
+<div class="hero">
+  <h1>Past Shows</h1>
+</div>
+
+<main class="archive">
+  <ng-container *ngIf="years$ | async as years; else loading">
+    <section class="year" *ngFor="let group of years">
+      <h2>{{ group.year }}</h2>
+      <ol class="show-list">
+        <li class="show-row" *ngFor="let show of group.shows">
+          <span class="venue">{{ show.name }}</span>
+          <span class="leader" aria-hidden="true"></span>
+          <time class="date" [attr.datetime]="show.date">{{ formatShowDate(show.date) }}</time>
+          <button
+            *ngIf="isAdmin$ | async"
+            type="button"
+            class="admin-btn"
+            (click)="deleteShow(show)"
+          >
+            Delete
+          </button>
+        </li>
+      </ol>
+    </section>
+
+    <p class="empty" *ngIf="years.length === 0">No past shows yet.</p>
+  </ng-container>
+  <ng-template #loading><p class="empty">Loading…</p></ng-template>
+</main>

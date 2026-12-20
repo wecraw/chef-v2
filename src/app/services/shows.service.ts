@@ -26,6 +26,29 @@ export interface Show {
   source?: string;
   /** Instagram post the show was found in (sync-created shows only). */
   igPostUrl?: string;
+  /** Venue street address, e.g. "3353 N Clark St, Chicago, IL". Used for Google event listings. */
+  address?: string;
+}
+
+/** Today's date as "YYYY-MM-DD" in local time. */
+export function todayIso(): string {
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/** True if the show's date (YYYY-MM-DD) is before today, in local time. */
+export function isPastShow(show: Pick<Show, 'date'>): boolean {
+  return !!show.date && show.date < todayIso();
+}
+
+/** Format an ISO date string (YYYY-MM-DD) as M/D/YY without timezone drift. */
+export function formatShowDate(iso: string): string {
+  if (!iso) return '';
+  const parts = iso.split('-');
+  if (parts.length !== 3) return iso;
+  const [y, m, d] = parts;
+  return `${+m}/${+d}/${y.slice(2)}`;
 }
 
 @Injectable({ providedIn: 'root' })

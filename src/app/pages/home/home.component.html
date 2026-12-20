@@ -73,7 +73,7 @@
   >
     <img
       class="streaming-logo"
-      src="https://cdn.jsdelivr.net/npm/simple-icons@v5/icons/applemusic.svg"
+      src="assets/icons/applemusic.svg"
       alt="Apple Music"
     />
   </a>
@@ -81,21 +81,21 @@
   <a href="https://www.youtube.com/@CHEFtube" target="_blank">
     <img
       class="streaming-logo"
-      src="https://cdn.jsdelivr.net/npm/simple-icons@v5/icons/youtube.svg"
+      src="assets/icons/youtube.svg"
       alt="YouTube"
     />
   </a>
   <a href="https://instagram.com/bandcalledchef" target="_blank">
     <img
       class="streaming-logo"
-      src="https://cdn.jsdelivr.net/npm/simple-icons@v5/icons/instagram.svg"
+      src="assets/icons/instagram.svg"
       alt="Instagram"
     />
   </a>
   <a href="https://tiktok.com/@bandcalledchef" target="_blank">
     <img
       class="streaming-logo"
-      src="https://cdn.jsdelivr.net/npm/simple-icons@v5/icons/tiktok.svg"
+      src="assets/icons/tiktok.svg"
       alt="TikTok"
     />
   </a>
@@ -129,7 +129,7 @@
           glare="true"
           [maxGlare]="0.5"
         >
-          <img src="assets/images/let_loose.jpg" alt="Let Loose" />
+          <img src="assets/images/let_loose.webp" alt="Let Loose" />
         </div>
       </a>
     </div>
@@ -148,7 +148,7 @@
       >
         <img
           class="streaming-logo"
-          src="https://cdn.jsdelivr.net/npm/simple-icons@v5/icons/applemusic.svg"
+          src="assets/icons/applemusic.svg"
           alt="Apple Music"
         />
       </a>
@@ -175,7 +175,7 @@
           glare="true"
           [maxGlare]="0.5"
         >
-          <img src="assets/images/kilgore.jpg" alt="Kilgore" loading="lazy" />
+          <img src="assets/images/kilgore.webp" alt="Kilgore" loading="lazy" />
         </div>
       </a>
       <a
@@ -190,7 +190,7 @@
           glare="true"
           [maxGlare]="0.5"
         >
-          <img src="assets/images/peach_funk.jpg" alt="Peach Funk" loading="lazy" />
+          <img src="assets/images/peach_funk.webp" alt="Peach Funk" loading="lazy" />
         </div>
       </a>
       <a
@@ -205,7 +205,7 @@
           [maxGlare]="0.5"
           [scale]="1.05"
         >
-          <img src="assets/images/herbie_jam.jpg" alt="Herbie Jam" loading="lazy" />
+          <img src="assets/images/herbie_jam.webp" alt="Herbie Jam" loading="lazy" />
         </div>
       </a>
       <a
@@ -220,7 +220,7 @@
           glare="true"
           [maxGlare]="0.5"
         >
-          <img src="assets/images/fast_johnson.jpg" alt="Fast Johnson" loading="lazy" />
+          <img src="assets/images/fast_johnson.webp" alt="Fast Johnson" loading="lazy" />
         </div>
       </a>
       <a
@@ -235,7 +235,7 @@
           glare="true"
           [maxGlare]="0.5"
         >
-          <img src="assets/images/let_loose.jpg" alt="Let Loose" loading="lazy" />
+          <img src="assets/images/let_loose.webp" alt="Let Loose" loading="lazy" />
         </div>
       </a>
     </div>
@@ -252,10 +252,7 @@
       <div class="show-item" *ngFor="let show of shows$ | async">
         <div class="show-info">
           <div class="show-name">{{ show.name }}</div>
-          <div class="show-date">
-            {{ formatShowDate(show.date) }}
-            <span *ngIf="isPast(show)" class="past-note">(past — hidden from visitors)</span>
-          </div>
+          <div class="show-date">{{ formatShowDate(show.date) }}</div>
         </div>
         <div class="show-actions">
           <span *ngIf="show.atDoor" class="door-note">Tickets at the door</span>
@@ -296,6 +293,8 @@
       >
         + Add show
       </button>
+
+      <a routerLink="/past-shows" class="past-shows-link">Past shows &rarr;</a>
     </div>
   </div>
 </section>
@@ -445,7 +444,7 @@
         >
           <img
             class="streaming-logo bottom"
-            src="https://cdn.jsdelivr.net/npm/simple-icons@v5/icons/applemusic.svg"
+            src="assets/icons/applemusic.svg"
             alt="Apple Music"
           />
         </a>
@@ -453,21 +452,21 @@
         <a href="https://www.youtube.com/@CHEFtube" target="_blank">
           <img
             class="streaming-logo bottom"
-            src="https://cdn.jsdelivr.net/npm/simple-icons@v5/icons/youtube.svg"
+            src="assets/icons/youtube.svg"
             alt="YouTube"
           />
         </a>
         <a href="https://instagram.com/bandcalledchef" target="_blank">
           <img
             class="streaming-logo bottom"
-            src="https://cdn.jsdelivr.net/npm/simple-icons@v5/icons/instagram.svg"
+            src="assets/icons/instagram.svg"
             alt="Instagram"
           />
         </a>
         <a href="https://tiktok.com/@bandcalledchef" target="_blank">
           <img
             class="streaming-logo bottom"
-            src="https://cdn.jsdelivr.net/npm/simple-icons@v5/icons/tiktok.svg"
+            src="assets/icons/tiktok.svg"
             alt="TikTok"
           />
         </a>
@@ -534,6 +533,15 @@
     <label>
       Date
       <input type="date" [(ngModel)]="draft.date" />
+    </label>
+
+    <label>
+      Address <span class="optional">(optional, for Google event listings)</span>
+      <input
+        type="text"
+        [(ngModel)]="draft.address"
+        placeholder="3353 N Clark St, Chicago, IL"
+      />
     </label>
 
     <label>

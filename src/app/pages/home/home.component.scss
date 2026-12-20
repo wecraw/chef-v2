@@ -127,7 +127,7 @@ header {
 }
 /* Apply dimming filter to music-header background */
 .music-header {
-  background-image: url("/assets/images/music-bg.jpg");
+  background-image: url("/assets/images/music-bg.webp");
   position: relative; /* Needed for pseudo-element positioning */
 
   &::before {
@@ -148,7 +148,7 @@ header {
   }
 }
 .albums-header {
-  background-image: url("/assets/images/live-bg-3.jpg");
+  background-image: url("/assets/images/live-bg-3.webp");
   position: relative; /* Needed for pseudo-element positioning */
 
   &::before {
@@ -170,13 +170,13 @@ header {
 }
 
 .live-header {
-  background-image: url("/assets/images/live-bg-2.jpg");
+  background-image: url("/assets/images/live-bg-2.webp");
 }
 .merch-header {
   background-image: url("/assets/images/merch-bg-2.jpg");
 }
 .about-header {
-  background-image: url("/assets/images/about-bg.jpg");
+  background-image: url("/assets/images/about-bg.webp");
   &::before {
     content: "";
     position: absolute;
@@ -194,7 +194,7 @@ header {
   }
 }
 .contact-header {
-  background-image: url("/assets/images/contact-bg.jpg");
+  background-image: url("/assets/images/contact-bg.webp");
   &::before {
     content: "";
     position: absolute;
@@ -424,9 +424,20 @@ header {
   }
 }
 
-.past-note {
-  font-size: 0.75rem;
-  opacity: 0.7;
+.past-shows-link {
+  align-self: center;
+  margin-top: 0.5rem;
+  font-family: "Archivo Black", serif;
+  color: #fff;
+  opacity: 0.8;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s, opacity 0.2s;
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+    color: $color1;
+    border-bottom-color: $color1;
+  }
 }
 
 .door-note {
@@ -550,6 +561,12 @@ header {
 }
 
 .editor-modal {
+  .optional {
+    font-weight: normal;
+    opacity: 0.6;
+    font-size: 0.85em;
+  }
+
   width: 100%;
   max-width: 420px;
   background: $color3;
