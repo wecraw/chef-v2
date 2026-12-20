@@ -1,4 +1,13 @@
-import { ChangeDetectorRef, Component, ElementRef, QueryList, ViewChildren, inject } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  OnDestroy,
+  QueryList,
+  ViewChildren,
+  inject,
+} from '@angular/core';
 import { chefNames } from '../chefNames';
 
 const LETTERS = ['C', 'H', 'E', 'F'] as const;
@@ -27,6 +36,13 @@ const OFFICIAL = [...chefNames, ...ABOUT_LINES]
   .map(chefWords)
   .filter((w): w is string[] => w !== null);
 const POOLS = LETTERS.map((_, i) => [...new Set(OFFICIAL.map((w) => w[i]))]);
+
+/**
+ * The line the board lands on the first time it comes into view. Keep it
+ * in step with og:title in src/index.html, so the board matches the link
+ * preview people arrived from.
+ */
+const FEATURED = chefWords('Chicago Homegrown Established Funk')!;
 
 /** How often a spin lands on one of the band's own lines, all four words. */
 const JACKPOT_CHANCE = 0.1;
@@ -364,17 +380,53 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
     }
   `,
 })
-export class BackronymMachineComponent {
+export class BackronymMachineComponent implements AfterViewInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private observer?: IntersectionObserver;
+  private readonly reduceMotion =
+    typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  /** Whether the board gets an opening spin when it first comes into view. */
+  private readonly opens = !this.reduceMotion && typeof IntersectionObserver !== 'undefined';
 
   @ViewChildren('strip') private strips!: QueryList<ElementRef<HTMLElement>>;
 
-  reels: Reel[] = chefWords('Chicago Homegrown Established Funk')!.map((word, i) => ({
-    letter: LETTERS[i],
-    word,
-    strip: [word],
-  }));
+  /**
+   * Until it comes into view the board shows a random line, so the first
+   * spin has somewhere to go. Without an opening spin (reduced motion, or
+   * no IntersectionObserver) it starts on the featured line.
+   */
+  reels: Reel[] = FEATURED.map((featured, i) => {
+    let word = featured;
+    while (this.opens && word === featured && POOLS[i].length > 1) word = pick(POOLS[i]);
+    return { letter: LETTERS[i], word, strip: [word] };
+  });
   spinning = false;
+
+  /** The first time most of the board is on screen, spin it onto the featured line. */
+  ngAfterViewInit() {
+    if (!this.opens) return;
+    this.observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        this.observer?.disconnect();
+        this.spin(FEATURED);
+      },
+      { threshold: 0.6 }
+    );
+    this.observer.observe(this.host.nativeElement.querySelector('.board')!);
+  }
+
+  ngOnDestroy() {
+    this.observer?.disconnect();
+  }
+
+  private setWords(words: string[]) {
+    this.reels.forEach((r, i) => {
+      r.word = words[i];
+      r.strip = [r.word];
+    });
+  }
 
   /** The board's heading, one plastic letter at a time (spaces kept). */
   readonly headLetters = [...'Today’s specials'];
@@ -388,12 +440,16 @@ export class BackronymMachineComponent {
     return this.reels.map((r) => r.word).join(' ');
   }
 
-  async spin() {
+  /** Spin the board, onto the given words or else a random line. */
+  async spin(words?: string[]) {
     if (this.spinning) return;
+    // A tap before the board has had its opening spin counts as that spin.
+    this.observer?.disconnect();
     this.spinning = true;
 
-    const targets =
-      Math.random() < JACKPOT_CHANCE
+    const targets = words
+      ? words
+      : Math.random() < JACKPOT_CHANCE
         ? pick(OFFICIAL)
         : this.reels.map((r, i) => {
             let word = pick(POOLS[i]);
@@ -401,8 +457,7 @@ export class BackronymMachineComponent {
             return word;
           });
 
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (!reduceMotion) {
+    if (!this.reduceMotion) {
       // Fill each spinning reel with a run of words ending on its target.
       // Later reels run longer so they stop one after another.
       this.reels.forEach((r, i) => {
@@ -433,10 +488,7 @@ export class BackronymMachineComponent {
       this.cdr.detectChanges();
       animations.forEach((a) => a.cancel());
     } else {
-      this.reels.forEach((r, i) => {
-        r.word = targets[i];
-        r.strip = [r.word];
-      });
+      this.setWords(targets);
     }
 
     this.spinning = false;
