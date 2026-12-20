@@ -5,34 +5,39 @@
 
   <div class="color-block block-ink">
     <div class="shows">
-      <!-- Upcoming shows, printed like a diner menu: venue, dot leaders, date -->
-      <div class="menu">
-        <header class="menu-head">
-          <p class="menu-kicker">C.H.E.F. live · Chicago, IL</p>
-          <p class="menu-title">Reservations</p>
-          <p class="menu-sub">Now seating. Funk served hot.</p>
+      <!-- Upcoming shows, written into the restaurant's reservation book:
+           printed headings and rules, each booking in pen, spare lines below. -->
+      <div class="book">
+        <span class="ribbon" aria-hidden="true"></span>
+        <header class="book-head">
+          <p class="book-title">Reservations</p>
+          <p class="book-meta">C.H.E.F. · Chicago, IL</p>
         </header>
+        <div class="cols" aria-hidden="true">
+          <span>Date</span>
+          <span>Party at</span>
+        </div>
         <ol class="show-list">
           @for (show of shows$ | async; track show.id) {
             <li class="show-item">
-              <div class="show-line">
-                <span class="show-name">{{ show.name }}</span>
-                <span class="leader" aria-hidden="true"></span>
-                <time class="show-date" [attr.datetime]="show.date">
-                  {{ marqueeDate(show.date).day }} {{ marqueeDate(show.date).month }} {{ marqueeDate(show.date).date }}
-                </time>
+              <time class="show-date" [attr.datetime]="show.date">
+                <span>{{ marqueeDate(show.date).day }}</span>
+                <span>{{ marqueeDate(show.date).month }} {{ marqueeDate(show.date).date }}</span>
+              </time>
+              <div class="show-info">
+                <p class="show-name">{{ show.name }}</p>
+                <p class="show-desc">
+                  @if (address(show); as addr) {
+                    <span>{{ addr }}</span>
+                  }
+                  <span class="soon">{{ countdown(show.date) }}</span>
+                </p>
               </div>
-              <p class="show-desc">
-                @if (address(show); as addr) {
-                  {{ addr }} ·
-                }
-                <em>{{ countdown(show.date) }}</em>
-              </p>
               <div class="show-actions">
                 @if (show.atDoor) {
                   <span class="quiet">Pay at the door</span>
                 } @else if (hasTickets(show)) {
-                  <a class="tix" [href]="normalizeUrl(show.ticketUrl)" target="_blank" rel="noopener">Get tickets</a>
+                  <a class="tix" [href]="normalizeUrl(show.ticketUrl)" target="_blank" rel="noopener">Tickets &rarr;</a>
                 } @else {
                   <span class="quiet">Tickets soon</span>
                 }
@@ -53,9 +58,11 @@
               </div>
             </li>
           } @empty {
-            <li class="no-shows">Kitchen's closed. New dates coming soon.</li>
+            <li class="no-shows">No bookings yet. New dates coming soon.</li>
           }
         </ol>
+        <!-- The rest of the page, still open -->
+        <div class="spare" aria-hidden="true"></div>
         <a routerLink="/past-shows" class="past-shows-link">Every past show &rarr;</a>
       </div>
 

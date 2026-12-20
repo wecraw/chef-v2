@@ -11,53 +11,89 @@
   color: var(--chef-white);
 }
 
-/* A printed diner menu: cream stock, a double-rule border inset from the
-   edge, condensed headings, dot leaders from venue to date. */
-.menu {
+/*
+ * The reservation book: a ruled ledger page with printed column headings
+ * and a red margin line. Bookings are written in the same blue pen as the
+ * hero's guest check; the spare ruled lines below are the open page.
+ */
+.book {
+  --row: 2.75rem;
+  --date-col: 6.75rem;
+  --rule: rgba(58, 96, 160, 0.32);
+  --margin-line: #d4563f;
+  --pen: #233a8c;
   position: relative;
-  padding: 2.5rem 3rem 2rem;
+  padding: 1.6rem 2rem 1.25rem;
   color: var(--chef-ink);
-  background: radial-gradient(130% 100% at 100% 0%, #fffaf0, var(--chef-cream) 50%, #eddfc6);
-  border-radius: 6px;
-  outline: 3px double var(--chef-ink);
-  outline-offset: -14px;
-  box-shadow: 0 30px 40px -22px rgba(0, 0, 0, 0.75), 0 2px 3px rgba(0, 0, 0, 0.25);
+  background: linear-gradient(175deg, #fbf6e9, #f3ead4 60%, #ebe0c5);
+  border-radius: 2px 6px 6px 2px;
+  /* Shade toward the spine on the left */
+  box-shadow:
+    inset 16px 0 20px -14px rgba(60, 40, 20, 0.35),
+    0 30px 40px -22px rgba(0, 0, 0, 0.75),
+    0 2px 3px rgba(0, 0, 0, 0.25);
 }
 
-.menu-head {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.35rem;
-  padding-bottom: 1.1rem;
-  margin-bottom: 0.4rem;
-  text-align: center;
-  border-bottom: 1px solid var(--chef-ink);
-  box-shadow: 0 3px 0 -1px var(--chef-cream), 0 4px 0 -1px var(--chef-ink);
+/* Bookmark ribbon hanging out of the bottom */
+.ribbon {
+  position: absolute;
+  right: 2.25rem;
+  top: calc(100% - 2.5rem);
+  width: 20px;
+  height: 4.25rem;
+  background: linear-gradient(90deg, #c8321f, var(--chef-tomato) 50%, #c8321f);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+}
 
+.book-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.55rem;
   p {
     margin: 0;
   }
 }
-.menu-kicker {
+.book-title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.book-meta {
   font-size: 0.6875rem;
   font-weight: 800;
-  font-stretch: 125%;
-  letter-spacing: 0.26em;
+  font-stretch: 118%;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
+  color: #5d5a6b;
 }
-.menu-title {
-  font-size: clamp(3rem, 2.2rem + 3.4vw, 4.75rem);
-  line-height: 0.85;
-  font-weight: 900;
-  font-stretch: 62%;
-  text-transform: uppercase;
-}
-.menu-sub {
-  font-size: var(--step-0);
-  font-style: italic;
-  font-weight: 500;
-  color: #5b4659;
+
+/* Printed column headings */
+.cols {
+  display: grid;
+  grid-template-columns: var(--date-col) minmax(0, 1fr);
+  border-top: 2px solid var(--chef-ink);
+  border-bottom: 1px solid var(--chef-ink);
+  span {
+    padding: 0.3rem 0 0.25rem;
+    font-size: 0.625rem;
+    font-weight: 800;
+    font-stretch: 118%;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #5d5a6b;
+  }
+  span:first-child {
+    border-right: 2px solid var(--margin-line);
+  }
+  span + span {
+    padding-left: 1rem;
+  }
 }
 
 .show-list {
@@ -66,53 +102,57 @@
   list-style: none;
 }
 
-/* One show: a menu item. Venue is the dish, the date sits where a price would. */
+/* One booking: one ruled row */
 .show-item {
-  padding: 1.15rem 0 1rem;
-  & + & {
-    border-top: 1px solid rgba(26, 20, 34, 0.18);
+  display: grid;
+  grid-template-columns: var(--date-col) minmax(0, 1fr) auto;
+  align-items: stretch;
+  min-height: calc(var(--row) * 2);
+  border-bottom: 1px solid var(--rule);
+}
+
+.show-date {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-right: 0.75rem;
+  border-right: 2px solid var(--margin-line);
+  font-family: var(--font-pen);
+  font-size: 1.7rem;
+  line-height: 1.05;
+  color: var(--pen);
+  span:first-child {
+    font-size: 1.2rem;
+    color: #b8361c;
   }
 }
 
-.show-line {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.6rem;
+.show-info {
+  align-self: center;
+  min-width: 0;
+  padding: 0.6rem 1rem;
+  p {
+    margin: 0;
+  }
 }
 .show-name {
-  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  font-family: var(--font-pen);
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
   line-height: 1;
-  font-weight: 900;
-  font-stretch: 70%;
-  text-transform: uppercase;
+  color: var(--pen);
   overflow-wrap: anywhere;
 }
-.leader {
-  flex: 1;
-  min-width: 1.5rem;
-  margin-bottom: 0.3rem;
-  border-bottom: 3px dotted var(--chef-ink);
-}
-.show-date {
-  font-size: 1.05rem;
-  line-height: 1.2;
-  font-weight: 800;
-  font-stretch: 100%;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: #b8361c;
-}
-
 .show-desc {
-  margin: 0.4rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.75rem;
+  margin-top: 0.3rem !important;
   font-size: var(--step--1);
-  font-style: italic;
   font-weight: 500;
-  color: #4a3a49;
-  em {
-    font-weight: 700;
-    color: var(--chef-ink);
+  color: #4a4658;
+  .soon {
+    font-weight: 800;
+    color: #b8361c;
   }
 }
 
@@ -120,45 +160,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1.1rem;
-  margin-top: 0.6rem;
+  justify-content: flex-end;
+  gap: 0 1.1rem;
 }
 
-/* Ink pill, same as the hero's guest check */
-.tix {
+.tix,
+.cal {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0.45rem 1.15rem;
-  box-sizing: border-box;
-  border-radius: var(--radius-pill);
-  background: var(--chef-ink);
-  color: var(--chef-cream);
-  font-size: var(--step--1);
-  font-weight: 800;
-  font-stretch: 112%;
-  letter-spacing: 0.04em;
-  transition: background-color 0.2s, color 0.2s, transform 0.2s;
-  &:hover {
-    background: var(--chef-orange);
-    color: var(--chef-black);
-    transform: translateY(-1px);
-  }
-  &:focus-visible {
-    outline: 3px solid var(--chef-orange);
-    outline-offset: 3px;
-  }
-}
-
-.quiet {
-  font-size: var(--step--1);
-  font-weight: 800;
-  font-stretch: 112%;
-  letter-spacing: 0.04em;
-  color: #5b4659;
-}
-
-.cal {
   min-height: 44px;
   padding: 0;
   border: none;
@@ -167,7 +176,7 @@
   font-size: var(--step--1);
   font-weight: 800;
   font-stretch: 112%;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--chef-ink);
   text-decoration: underline;
@@ -176,29 +185,61 @@
   text-underline-offset: 4px;
   cursor: pointer;
   &:hover {
-    color: var(--chef-tomato);
+    color: #b8361c;
   }
   &:focus-visible {
     outline: 3px solid var(--chef-orange);
     outline-offset: 3px;
   }
 }
+/* Tickets is the one that matters: heavier underline, tomato */
+.tix {
+  color: #b8361c;
+  text-decoration-thickness: 3px;
+  &:hover {
+    color: var(--chef-ink);
+  }
+}
+
+.quiet {
+  font-family: var(--font-pen);
+  font-size: 1.2rem;
+  color: var(--pen);
+}
 
 .no-shows {
-  padding: 1.5rem 0;
-  font-size: var(--step-1);
-  font-style: italic;
-  font-weight: 600;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--row) * 2);
+  padding-left: calc(var(--date-col) + 1rem);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-pen);
+  font-size: 1.5rem;
+  color: var(--pen);
+  background: linear-gradient(
+      to right,
+      transparent calc(var(--date-col) - 2px),
+      var(--margin-line) calc(var(--date-col) - 2px) var(--date-col),
+      transparent 0
+    );
+}
+
+/* Spare ruled lines: the margin line carries on, the rows stay empty */
+.spare {
+  height: calc(var(--row) * 3);
+  background:
+    linear-gradient(
+      to right,
+      transparent calc(var(--date-col) - 2px),
+      var(--margin-line) calc(var(--date-col) - 2px) var(--date-col),
+      transparent 0
+    ),
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--row) - 1px), var(--rule) calc(var(--row) - 1px) var(--row));
 }
 
 .past-shows-link {
-  display: block;
-  margin-top: 0.4rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--chef-ink);
-  box-shadow: inset 0 3px 0 -1px var(--chef-cream), inset 0 4px 0 -1px var(--chef-ink);
-  text-align: center;
+  display: inline-block;
+  margin-top: 0.9rem;
   font-size: var(--step--1);
   font-weight: 800;
   font-stretch: 112%;
@@ -207,7 +248,7 @@
   color: var(--chef-ink);
   &:hover,
   &:focus-visible {
-    color: var(--chef-tomato);
+    color: #b8361c;
   }
 }
 
@@ -436,15 +477,36 @@
 }
 
 @media (max-width: 768px) {
-  .menu {
-    padding: 1.9rem 1.4rem 1.4rem;
-    outline-offset: -9px;
-  }
-  .show-line {
-    gap: 0.45rem;
+  .book {
+    --date-col: 4.25rem;
+    padding: 1.25rem 1rem 1rem 1.15rem;
   }
   .show-date {
-    font-size: 0.9375rem;
+    padding-right: 0.5rem;
+    font-size: 1.45rem;
+    span:first-child {
+      font-size: 1.05rem;
+    }
+  }
+  .show-info {
+    padding: 0.6rem 0 0.25rem 0.75rem;
+  }
+  .cols span + span {
+    padding-left: 0.75rem;
+  }
+  /* Actions drop under the venue, still right of the margin line */
+  .show-item {
+    grid-template-columns: var(--date-col) minmax(0, 1fr);
+  }
+  .show-date {
+    grid-row: span 2;
+  }
+  .show-actions {
+    justify-content: flex-start;
+    padding: 0 0 0.35rem 0.75rem;
+  }
+  .spare {
+    height: calc(var(--row) * 2);
   }
   .admin-btn {
     padding: 0.7rem 0.75rem;
