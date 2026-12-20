@@ -61,6 +61,7 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
           }
         </p>
 
+        <div class="menu">
         <div class="rows" aria-hidden="true">
           @for (reel of reels; track reel.letter) {
             <div class="reel-row">
@@ -80,6 +81,30 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
           }
         </div>
 
+        <!-- The pull handle: tap it or drag the knob down to change the board. -->
+        <div class="lever" [class.dragging]="dragging" [style.--pull]="pull">
+          <button
+            type="button"
+            class="knob-hit"
+            aria-label="Change what C.H.E.F. stands for"
+            [disabled]="spinning"
+            (pointerdown)="grab($event)"
+            (pointermove)="drag($event)"
+            (pointerup)="release($event)"
+            (pointercancel)="cancelDrag()"
+            (click)="keyPull($event)"
+          >
+            <span class="track" aria-hidden="true"></span>
+            <span class="knob" aria-hidden="true"></span>
+          </button>
+          <span class="pull-label" aria-hidden="true">
+            @for (ch of pullLetters; track $index) {
+              <span class="ch">{{ ch }}</span>
+            }
+          </span>
+        </div>
+        </div>
+
         <p class="board-foot" aria-hidden="true">Served all day · No substitutions</p>
       </div>
 
@@ -88,18 +113,6 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
           C.H.E.F.: {{ phrase }}.
         }
       </p>
-    </div>
-
-    <div class="controls">
-      <!-- One plain action. The label says what it does, and the shuffle icon
-           says the answer is random. -->
-      <button type="button" class="chef-btn spin" (click)="spin()" [disabled]="spinning">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 7h3.5c2 0 3.2.9 4.3 2.6l2.4 4.8c1.1 1.7 2.3 2.6 4.3 2.6H21M17.5 13.5 21 17l-3.5 3.5" />
-          <path d="M3 17h3.5c1.4 0 2.4-.4 3.2-1.2M21 7h-3.5c-1.4 0-2.4.4-3.2 1.2M17.5 3.5 21 7l-3.5 3.5" />
-        </svg>
-        {{ spinning ? 'Shuffling…' : 'Shuffle the words' }}
-      </button>
     </div>
   `,
   styles: `
@@ -238,29 +251,107 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       white-space: nowrap;
     }
 
-    .controls {
+    /* The words plus the pull handle beside them */
+    .menu {
       display: flex;
+      align-items: stretch;
       justify-content: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 1.4rem;
+      gap: 0.6rem;
     }
-    .spin {
-      min-width: 14rem;
+    .menu .rows {
+      margin: 0;
+      width: min(100% - 3.5rem, 9em);
     }
-    .icon {
+
+    /* Pull handle: a chrome slot with an orange ball you pull down */
+    .lever {
+      --travel: 3.2rem;
       flex: none;
-      width: 1.15em;
-      height: 1.15em;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2.2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      padding-top: 0.2rem;
     }
-    .controls .chef-btn:disabled {
-      opacity: 0.6;
+    .knob-hit {
+      position: relative;
+      flex: 1;
+      width: 2.75rem;
+      min-height: calc(var(--travel) + 2.5rem);
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: grab;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .knob-hit:disabled {
       cursor: default;
+    }
+    .knob-hit:focus-visible {
+      outline: 2px solid var(--chef-mustard);
+      outline-offset: 3px;
+      border-radius: 999px;
+    }
+    .track {
+      position: absolute;
+      left: 50%;
+      top: 1rem;
+      bottom: 0.4rem;
+      width: 7px;
+      translate: -50% 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6d6a70, #e8e4dc 45%, #8d8990 70%, #4a474d);
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.7);
+    }
+    /* Base the rod is bolted into */
+    .track::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -0.35rem;
+      width: 1.3rem;
+      height: 0.55rem;
+      translate: -50% 0;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #a9a5ac, #4a474d);
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.7);
+    }
+    .knob {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 2.1rem;
+      height: 2.1rem;
+      margin-left: -1.05rem;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffd2a0 0 8%, var(--chef-orange) 30%, #b04f00 85%);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.75), inset 0 -3px 4px rgba(0, 0, 0, 0.3);
+      transform: translateY(calc(var(--pull, 0) * var(--travel)));
+      /* Springs back with a little overshoot */
+      transition: transform 0.55s cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+    .lever.dragging .knob {
+      transition: none;
+    }
+    .knob-hit:not(:disabled):hover .knob {
+      transform: translateY(calc(max(var(--pull, 0), 0.08) * var(--travel)));
+    }
+    .knob-hit:disabled .knob {
+      filter: saturate(0.7);
+    }
+    .pull-label {
+      display: flex;
+      gap: 0.04em;
+      font-family: var(--font-text);
+      font-weight: 700;
+      font-stretch: 85%;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .pull-label .ch {
+      color: var(--chef-mustard);
     }
 
     .sr-only {
@@ -288,6 +379,20 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       .rows {
         font-size: 1.65rem;
       }
+      .menu {
+        gap: 0.35rem;
+      }
+      .lever {
+        --travel: 2.6rem;
+      }
+      .knob-hit {
+        width: 2.4rem;
+      }
+      .knob {
+        width: 1.8rem;
+        height: 1.8rem;
+        margin-left: -0.9rem;
+      }
     }
   `,
 })
@@ -302,6 +407,65 @@ export class BackronymMachineComponent {
     strip: [word],
   }));
   spinning = false;
+
+  /** How far down the handle is pulled, 0 (up) to 1 (all the way down). */
+  pull = 0;
+  dragging = false;
+  private grabY: number | null = null;
+  private moved = false;
+  readonly pullLetters = [...'Pull'];
+
+  /** Pixels the knob can travel, read from the page so it matches the CSS. */
+  private travelPx(el: HTMLElement) {
+    return parseFloat(getComputedStyle(el.closest('.lever')!).getPropertyValue('--travel')) * 16 || 50;
+  }
+
+  grab(e: PointerEvent) {
+    if (this.spinning) return;
+    this.grabY = e.clientY;
+    this.moved = false;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  }
+
+  drag(e: PointerEvent) {
+    if (this.grabY === null) return;
+    const dy = e.clientY - this.grabY;
+    if (Math.abs(dy) > 4) this.moved = true;
+    if (!this.moved) return;
+    this.dragging = true;
+    this.pull = Math.min(1, Math.max(0, dy / this.travelPx(e.currentTarget as HTMLElement)));
+  }
+
+  release(_e: PointerEvent) {
+    if (this.grabY === null) return;
+    const pulledEnough = !this.moved || this.pull > 0.45;
+    this.grabY = null;
+    this.dragging = false;
+    if (pulledEnough) this.yank();
+    else this.pull = 0;
+  }
+
+  cancelDrag() {
+    this.grabY = null;
+    this.dragging = false;
+    this.pull = 0;
+  }
+
+  /** Enter or Space on the handle. Pointer taps are handled in release(). */
+  keyPull(e: MouseEvent) {
+    if (e.detail === 0) this.yank();
+  }
+
+  /** Snap the handle down, let it spring back, and change the board. */
+  private yank() {
+    if (this.spinning) return;
+    this.pull = 1;
+    setTimeout(() => {
+      this.pull = 0;
+      this.cdr.detectChanges();
+    }, 140);
+    this.spin();
+  }
 
   /** The board's heading, one plastic letter at a time (spaces kept). */
   readonly headLetters = [...'Today’s specials'];
