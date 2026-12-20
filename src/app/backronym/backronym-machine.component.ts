@@ -105,13 +105,29 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       letter-spacing: 0.08em;
       text-transform: uppercase;
       text-align: center;
-      opacity: 0.7;
+      letter-spacing: 0.18em;
+      color: var(--chef-mustard);
     }
+    /* A jukebox panel: warm glass, chrome-ish rim, racing stripes on top */
     .machine {
-      background: var(--chef-black);
-      border: 2px solid var(--chef-white);
-      box-shadow: 6px 6px 0 var(--chef-orange);
-      padding: 1.25rem;
+      position: relative;
+      overflow: hidden;
+      padding: 1.6rem 1.4rem 1.3rem;
+      border-radius: var(--radius-lg);
+      background:
+        radial-gradient(120% 90% at 50% 0%, rgba(255, 130, 0, 0.18), transparent 60%),
+        linear-gradient(180deg, #2a1830, var(--chef-ink));
+      border: 1px solid rgba(246, 234, 214, 0.16);
+      box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .machine::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 9px;
+      background: var(--stripes);
     }
     button {
       font: inherit;
@@ -136,12 +152,15 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       place-items: center;
       width: var(--h);
       height: var(--h);
-      background: var(--chef-white);
+      border-radius: 0.3em;
+      background: var(--sunset);
       color: var(--chef-black);
       line-height: 1;
     }
     .window {
       flex: 1;
+      padding-left: 0.2em;
+      color: var(--chef-cream);
       min-width: 0;
       height: var(--h);
       overflow: hidden;
@@ -163,10 +182,12 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
     }
     .spin,
     .share {
-      padding: 0.75rem 1.25rem;
-      border: 2px solid var(--chef-white);
+      min-height: 46px;
+      padding: 0.7rem 1.4rem;
+      border: 2px solid rgba(246, 234, 214, 0.45);
+      border-radius: var(--radius-pill);
       font-size: 1rem;
-      transition: background-color 0.15s, color 0.15s, transform 0.1s;
+      transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.25s, transform 0.2s;
     }
     .spin {
       flex: 1;
@@ -175,20 +196,24 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       color: var(--chef-black);
     }
     .spin:hover:not(:disabled) {
-      background: var(--chef-white);
-      border-color: var(--chef-white);
+      box-shadow: var(--glow-orange);
+      transform: translateY(-1px);
     }
     .share {
       background: transparent;
       min-width: 7.5em;
     }
+    .share {
+      color: var(--chef-cream);
+    }
     .share:hover:not(:disabled) {
-      background: var(--chef-white);
+      background: var(--chef-cream);
+      border-color: var(--chef-cream);
       color: var(--chef-black);
     }
     .spin:active:not(:disabled),
     .share:active:not(:disabled) {
-      transform: translate(1px, 1px);
+      transform: scale(0.98);
     }
     button:disabled {
       cursor: default;
@@ -204,8 +229,7 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
     }
     @media (max-width: 576px) {
       .machine {
-        padding: 1rem 0.9rem;
-        box-shadow: 4px 4px 0 var(--chef-orange);
+        padding: 1.3rem 1rem 1rem;
       }
       .reel-row {
         font-size: 1.45rem;

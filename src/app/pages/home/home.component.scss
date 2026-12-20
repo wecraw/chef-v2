@@ -6,12 +6,29 @@
   right: 0;
   z-index: 1000;
   background: transparent;
-  border-bottom: 2px solid transparent;
-  transition: background-color 0.25s ease, border-color 0.25s ease;
+  transition: background-color 0.3s ease, -webkit-backdrop-filter 0.3s, backdrop-filter 0.3s;
+
+  /* Racing stripes under the bar, shown once it's solid */
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 6px;
+    background: var(--stripes);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 0.3s ease;
+  }
 
   &.solid {
-    background: var(--chef-black);
-    border-bottom-color: var(--chef-orange);
+    background: rgba(26, 20, 34, 0.82);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+    &::after {
+      transform: scaleY(1);
+    }
   }
 }
 
@@ -29,7 +46,7 @@
   padding: 0;
   border: none;
   background: none;
-  color: var(--chef-white);
+  color: var(--chef-cream);
   cursor: pointer;
   opacity: 0;
   visibility: hidden;
@@ -59,16 +76,33 @@ nav {
     list-style: none;
   }
   a {
+    position: relative;
     font-family: var(--font-display);
     font-size: var(--step-0);
-    color: var(--chef-white);
+    color: var(--chef-cream);
     text-transform: uppercase;
     letter-spacing: 0.02em;
     transition: color 0.2s;
 
+    /* A pill-shaped underline grows in on hover */
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      height: 3px;
+      border-radius: var(--radius-pill);
+      background: var(--chef-orange);
+      transform: scaleX(0);
+      transition: transform 0.25s ease;
+    }
     &:hover,
     &:focus-visible {
       color: var(--chef-orange);
+      &::after {
+        transform: scaleX(1);
+      }
     }
   }
 }
@@ -92,7 +126,8 @@ nav {
   span {
     display: block;
     height: 3px;
-    background: var(--chef-white);
+    border-radius: 2px;
+    background: var(--chef-cream);
     transition: transform 0.25s, opacity 0.2s;
   }
   &.open span:nth-child(1) {
@@ -116,7 +151,9 @@ nav ul.overlay {
   align-items: center;
   justify-content: center;
   gap: 2.25rem;
-  background: rgba(0, 0, 0, 0.96);
+  background:
+    radial-gradient(80% 60% at 50% 100%, rgba(229, 72, 42, 0.35), transparent 70%),
+    rgba(26, 20, 34, 0.97);
 
   a {
     font-size: var(--step-2);
@@ -132,9 +169,13 @@ nav ul.overlay {
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
-  padding: 0.55rem;
-  background: rgba(0, 0, 0, 0.55);
-  border: 2px solid rgba(255, 255, 255, 0.85);
+  padding: 0.85rem 0.6rem;
+  background: rgba(26, 20, 34, 0.6);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(246, 234, 214, 0.18);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.7);
   transition: bottom 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15), opacity 0.3s;
 
   &.player-open {
@@ -164,7 +205,7 @@ nav ul.overlay {
 /* Room under the contact section so the floating player doesn't cover it */
 .player-spacer {
   height: 96px;
-  background: var(--chef-mustard);
+  background: var(--chef-tomato);
 }
 
 @media (max-width: 768px) {

@@ -1,8 +1,10 @@
 /*
  * Site-wide design tokens and shared styles.
  *
- * Components read colours, fonts and sizes from the custom properties below
- * instead of hard-coding hex values. Change the palette or the type scale here.
+ * The look is 70s funk and psych-soul: pill shapes taken from the logo's
+ * rounded bars, warm stacked racing stripes, duotone photos, a little film
+ * grain. Components read colours, fonts and sizes from the custom properties
+ * below instead of hard-coding hex values.
  */
 
 /* Text face: Archivo (variable: weight 100–900, width 62–125), Latin subset.
@@ -18,16 +20,31 @@
 
 :root {
   /* Palette, by role */
-  --chef-orange: #ff8200; /* brand: actions, playing state, accents */
-  --chef-ink: #1d1b28; /* dark sections, cards */
-  --chef-sky: #58a8fb; /* Music */
+  --chef-orange: #ff8200; /* brand: actions, playing state */
+  --chef-tomato: #e5482a; /* top racing stripe, sunsets */
+  --chef-mustard: #f2b33d; /* bottom racing stripe, admin-only UI */
+  --chef-cream: #f6ead6; /* light sections, paper */
+  --chef-plum: #3b1b3a; /* duotone shadows, Kitchen */
+  --chef-ink: #1a1422; /* dark sections */
+  --chef-ink-2: #261d30; /* raised surfaces on ink */
+  --chef-sky: #58a8fb;
   --chef-cobalt: #3253ef; /* Merch */
-  --chef-mustard: #efad4e; /* Contact, admin-only UI */
-  --chef-denim: #2a629c; /* Featured single */
-  --chef-black: #000;
+  --chef-denim: #2a629c;
+  --chef-black: #0d0a10;
   --chef-white: #fff;
   --chef-danger: #c0392b;
   --chef-error-text: #ff7a6b; /* readable error red on ink */
+  --chef-line: rgba(255, 255, 255, 0.14); /* hairlines on dark */
+
+  /* The three racing stripes, top to bottom */
+  --stripes: linear-gradient(
+    to bottom,
+    var(--chef-tomato) 0 33.34%,
+    var(--chef-orange) 33.34% 66.67%,
+    var(--chef-mustard) 66.67% 100%
+  );
+  /* Sunset, for glows and the hero */
+  --sunset: linear-gradient(135deg, var(--chef-mustard), var(--chef-orange) 45%, var(--chef-tomato));
 
   /* Fonts */
   --font-display: "Archivo Black", "Arial Black", sans-serif;
@@ -45,16 +62,16 @@
   --step-3: clamp(2.75rem, 1.8rem + 4vw, 5rem); /* section headings */
   --lh-3: 1;
 
-  /* House surface: hard offset shadow, no blur */
-  --shadow-sm: 4px;
-  --shadow-md: 6px;
-  --shadow-lg: 8px;
+  /* Shapes: pills (from the logo's bars) and soft rounded panels */
+  --radius-pill: 999px;
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --radius-sm: 8px;
+  --shadow-soft: 0 18px 40px -18px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.18);
+  --glow-orange: 0 0 0 1px rgba(255, 130, 0, 0.6), 0 10px 40px -8px rgba(255, 130, 0, 0.55);
 
-  /* Background patterns for colour blocks (white at 10% so any colour works) */
-  --pattern-dots: url("data:image/svg+xml,%3Csvg width='6' height='6' viewBox='0 0 6 6' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='3' cy='3' r='1' fill='%23fff' fill-opacity='0.1'/%3E%3C/svg%3E");
-  --pattern-triangles: url("data:image/svg+xml,%3Csvg width='6' height='6' viewBox='0 0 6 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolygon points='0 0 0 4 4 0' fill='%23fff' fill-opacity='0.1'/%3E%3C/svg%3E");
-  --pattern-cross: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23fff' fill-opacity='0.1' d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/svg%3E");
-  --pattern-steps: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23fff' fill-opacity='0.1' d='M0 0l6 6v6H0z'/%3E%3C/svg%3E");
+  /* Film grain, laid over photos and colour blocks at low opacity */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
   scroll-behavior: smooth;
 }
@@ -63,17 +80,24 @@ body {
   margin: 0;
   padding: 0;
   background: var(--chef-ink);
+  color: var(--chef-white);
   font-family: var(--font-text);
   font-size: var(--step-0);
   line-height: var(--lh-0);
   -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
 }
 
 a {
   text-decoration: none;
 }
 
-/* Type scale helpers */
+::selection {
+  background: var(--chef-orange);
+  color: var(--chef-black);
+}
+
+/* Type helpers */
 .t-display {
   font-family: var(--font-display);
   font-weight: 400;
@@ -84,8 +108,19 @@ a {
   line-height: var(--lh--1);
   font-weight: 700;
   font-stretch: 112%;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+/* 70s stacked lettering: the word with three stripes stepping out behind it. */
+.t-stacked {
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--chef-cream);
+  text-shadow:
+    0.04em 0.04em 0 var(--chef-tomato),
+    0.08em 0.08em 0 var(--chef-orange),
+    0.12em 0.12em 0 var(--chef-mustard);
 }
 
 .sr-only {
@@ -100,36 +135,65 @@ a {
   border: 0;
 }
 
-/* Colour blocks: section backgrounds with their pattern */
+/* Racing stripes as a divider: <div class="funk-stripes"></div> */
+.funk-stripes {
+  height: 18px;
+  background: var(--stripes);
+}
+
+/* Colour blocks: section backgrounds, each with a little grain */
 .color-block {
-  padding: 3rem 2rem;
+  position: relative;
+  padding: 3.5rem 2rem;
+  isolation: isolate;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--grain);
+    opacity: 0.18;
+    pointer-events: none;
+  }
 }
-.block-orange {
-  background: var(--pattern-dots) var(--chef-orange);
-}
-.block-sky {
-  background: var(--pattern-triangles) var(--chef-sky);
+.block-cream {
+  background: var(--chef-cream);
+  color: var(--chef-ink);
+  &::after {
+    opacity: 0.22;
+    mix-blend-mode: multiply;
+  }
 }
 .block-ink {
-  background: var(--pattern-cross) var(--chef-ink);
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 130, 0, 0.12), transparent 60%),
+    var(--chef-ink);
 }
 .block-ink-plain {
   background: var(--chef-ink);
 }
-.block-cobalt {
-  background: var(--pattern-steps) var(--chef-cobalt);
+.block-plum {
+  background:
+    radial-gradient(90% 60% at 50% 100%, rgba(229, 72, 42, 0.22), transparent 70%),
+    var(--chef-plum);
+}
+.block-orange {
+  background: var(--sunset);
+  color: var(--chef-black);
 }
 .block-mustard {
-  background: var(--pattern-dots) var(--chef-mustard);
+  background: var(--chef-mustard);
+  color: var(--chef-black);
 }
-.block-denim {
-  background: var(--pattern-dots) var(--chef-denim);
+.block-cobalt {
+  background: var(--chef-cobalt);
 }
 
 /*
- * Section heading strip: a short photo band with the section name on it.
- * Set the photo with `--strip-image`. No background-attachment: fixed
- * (iOS Safari ignores it and it repaints on every scroll elsewhere).
+ * Section heading strip: a short duotone photo band with the section name in
+ * stacked lettering, closed by the three racing stripes. Set the photo with
+ * `--strip-image`. No background-attachment: fixed (iOS Safari ignores it).
  */
 .section-strip {
   position: relative;
@@ -138,16 +202,37 @@ a {
   height: 30vh;
   min-height: 180px;
   max-height: 320px;
-  padding: 0 2rem 1.25rem;
-  background: var(--strip-image) center / cover no-repeat var(--chef-ink);
+  padding: 0 2rem calc(18px + 1.4rem);
   box-sizing: border-box;
   overflow: hidden;
+  isolation: isolate;
+  /* Duotone: the photo's light and dark, recoloured plum to orange. */
+  background:
+    linear-gradient(100deg, var(--chef-plum) 10%, var(--chef-tomato) 60%, var(--chef-orange)),
+    var(--strip-image) center / cover no-repeat,
+    var(--chef-ink);
+  background-blend-mode: color, normal, normal;
 
+  /* Darken toward the heading, plus grain */
   &::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.1) 70%);
+    z-index: -1;
+    background:
+      var(--grain),
+      linear-gradient(to top, rgba(26, 20, 34, 0.75), rgba(26, 20, 34, 0) 75%);
+    opacity: 0.9;
+  }
+  /* Racing stripes along the bottom edge */
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 18px;
+    background: var(--stripes);
   }
 
   h2 {
@@ -160,41 +245,49 @@ a {
     font-size: var(--step-3);
     line-height: var(--lh-3);
     text-transform: uppercase;
-    color: var(--chef-white);
+    letter-spacing: 0.01em;
+    color: var(--chef-cream);
+    text-shadow:
+      0.04em 0.04em 0 var(--chef-tomato),
+      0.08em 0.08em 0 var(--chef-orange),
+      0.12em 0.12em 0 var(--chef-mustard);
   }
 }
 @media (max-width: 768px) {
   .section-strip {
     height: 13vh;
     min-height: 100px;
-    padding: 0 1.25rem 0.9rem;
+    padding: 0 1.25rem calc(12px + 0.9rem);
+    &::after {
+      height: 12px;
+    }
   }
   .color-block {
-    padding: 2rem 1.25rem;
+    padding: 2.25rem 1.25rem;
   }
 }
 
-/* House button: black slab with a hard offset shadow that turns orange. */
+/* House button: an orange pill. `.ghost` is the outlined version. */
 .chef-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.6rem 1.25rem;
+  min-height: 46px;
+  padding: 0.6rem 1.4rem;
   box-sizing: border-box;
   font-family: var(--font-text);
   font-size: var(--step-0);
   line-height: 1.2;
   font-weight: 800;
   font-stretch: 110%;
-  letter-spacing: 0.02em;
-  color: var(--chef-white);
-  background: var(--chef-black);
-  border: 2px solid var(--chef-white);
-  box-shadow: var(--shadow-sm) var(--shadow-sm) 0 var(--chef-white);
+  letter-spacing: 0.01em;
+  color: var(--chef-black);
+  background: var(--chef-orange);
+  border: 2px solid var(--chef-orange);
+  border-radius: var(--radius-pill);
   cursor: pointer;
-  transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.25s, transform 0.2s;
 
   svg {
     width: 1.1em;
@@ -202,46 +295,46 @@ a {
     flex-shrink: 0;
   }
   &:hover {
-    background: var(--chef-orange);
-    border-color: var(--chef-orange);
-    color: var(--chef-black);
-    box-shadow: var(--shadow-sm) var(--shadow-sm) 0 var(--chef-black);
+    background: #ff9626;
+    border-color: #ff9626;
+    box-shadow: var(--glow-orange);
+    transform: translateY(-1px);
   }
   &:active {
-    transform: translate(2px, 2px);
-    box-shadow: 2px 2px 0 var(--chef-black);
+    transform: translateY(1px) scale(0.98);
+    box-shadow: none;
   }
   &:focus-visible {
-    outline: 3px solid var(--chef-orange);
-    outline-offset: 4px;
+    outline: 3px solid var(--chef-cream);
+    outline-offset: 3px;
   }
   &:disabled,
   &.is-disabled {
     pointer-events: none;
-    color: rgba(255, 255, 255, 0.7);
-    background: #555;
-    border-color: #777;
-    box-shadow: var(--shadow-sm) var(--shadow-sm) 0 #777;
+    color: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.18);
   }
-  /* Secondary: outline only */
   &.ghost {
+    color: var(--chef-cream);
     background: transparent;
-    box-shadow: none;
+    border-color: rgba(246, 234, 214, 0.55);
     &:hover {
-      background: var(--chef-white);
-      border-color: var(--chef-white);
       color: var(--chef-black);
-      box-shadow: var(--shadow-sm) var(--shadow-sm) 0 var(--chef-orange);
+      background: var(--chef-cream);
+      border-color: var(--chef-cream);
+      box-shadow: 0 10px 30px -10px rgba(246, 234, 214, 0.5);
     }
   }
 }
 
-/* House card: ink panel, white rule, hard shadow */
+/* House card: a raised ink panel with a hairline and a soft shadow */
 .chef-card {
-  background: var(--chef-ink);
+  background: var(--chef-ink-2);
   color: var(--chef-white);
-  border: 2px solid var(--chef-white);
-  box-shadow: var(--shadow-md) var(--shadow-md) 0 var(--chef-orange);
+  border: 1px solid var(--chef-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
 }
 
 /* Fades used by the header */
@@ -278,6 +371,9 @@ a {
   }
   .chef-btn {
     transition: none;
+    &:hover {
+      transform: none;
+    }
   }
 }
 

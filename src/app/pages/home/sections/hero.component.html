@@ -1,4 +1,6 @@
 <section id="top" class="hero">
+  <!-- Sunburst behind the logo; swells with the music (see hero.component.ts) -->
+  <div class="sunburst" aria-hidden="true"></div>
   <app-weather class="hero-weather"></app-weather>
 
   <div class="hero-content">
@@ -22,7 +24,8 @@
       <span>{{ player.isOn() ? player.current()?.title : 'Press play' }}</span>
     </button>
 
-    <!-- Next show, as a venue marquee. Same height while loading so nothing jumps. -->
+    <!-- Next show, as a ticket with marquee bulbs. Same height while loading so nothing jumps. -->
+    <div class="ticket">
     <div class="marquee" [class.loading]="next() === undefined" aria-live="polite">
       <span class="bulbs top" aria-hidden="true"></span>
       @if (next(); as show) {
@@ -58,6 +61,7 @@
         </div>
       }
       <span class="bulbs bottom" aria-hidden="true"></span>
+    </div>
     </div>
   </div>
 </section>

@@ -1,5 +1,7 @@
 :host {
   display: block;
+  /* 0..1, set every frame from the music while it plays */
+  --energy: 0;
 }
 
 .hero {
@@ -9,23 +11,68 @@
   justify-content: center;
   min-height: 100vh;
   min-height: 100svh;
-  padding: 6rem 1.5rem 3rem;
+  padding: 6rem 1.5rem 3.5rem;
   box-sizing: border-box;
-  background: url("/assets/images/music-bg.webp") center / cover no-repeat var(--chef-ink);
+  isolation: isolate;
   // The logo's extra spectrum bars can reach past the edges on small screens.
   overflow: hidden;
+  /* The band on stage, recoloured into a warm plum-to-sunset duotone. */
+  background:
+    linear-gradient(160deg, var(--chef-plum) 15%, #7a2a36 55%, var(--chef-tomato)),
+    url("/assets/images/music-bg.webp") center / cover no-repeat,
+    var(--chef-ink);
+  background-blend-mode: color, normal, normal;
 
+  /* Vignette, grain, and a fade into the page below */
   &::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.55);
+    z-index: -1;
+    background:
+      var(--grain),
+      radial-gradient(75% 60% at 50% 42%, rgba(26, 20, 34, 0.15), rgba(26, 20, 34, 0.75) 100%),
+      linear-gradient(to bottom, rgba(26, 20, 34, 0.45), transparent 25%, transparent 70%, rgba(26, 20, 34, 0.9));
+  }
+}
+
+/* SUNBURST: soft rays turning slowly behind the logo, brighter with the music */
+.sunburst {
+  position: absolute;
+  z-index: -1;
+  top: 38%;
+  left: 50%;
+  width: 170vmax;
+  height: 170vmax;
+  margin: -85vmax 0 0 -85vmax;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 130, 0, 0.22) 0deg 6deg,
+    rgba(255, 130, 0, 0) 6deg 15deg
+  );
+  -webkit-mask: radial-gradient(circle, #000 4%, rgba(0, 0, 0, 0.55) 18%, transparent 42%);
+  mask: radial-gradient(circle, #000 4%, rgba(0, 0, 0, 0.55) 18%, transparent 42%);
+  opacity: calc(0.55 + var(--energy) * 0.45);
+  transform: scale(calc(1 + var(--energy) * 0.12));
+  animation: turn 120s linear infinite;
+
+  /* Warm core of the sun */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, rgba(242, 179, 61, 0.45), rgba(255, 130, 0, 0.18) 9%, transparent 22%);
+  }
+}
+@keyframes turn {
+  to {
+    rotate: 360deg;
   }
 }
 
 .hero-weather {
   position: absolute;
-  top: 1.1rem;
+  top: 1.25rem;
   left: 2rem;
   z-index: 2;
   max-width: calc(100% - 6rem);
@@ -42,39 +89,63 @@
 
 .hero-logo {
   width: min(400px, 70vw);
-  color: var(--chef-white);
+  color: var(--chef-cream);
+  filter: drop-shadow(0 6px 28px rgba(255, 130, 0, calc(0.25 + var(--energy) * 0.5)));
 }
 
 .hero-play {
   margin-top: 2.5rem;
+  padding-inline: 1.3rem 1.6rem;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 1.05rem;
+  box-shadow: 0 12px 36px -10px rgba(255, 130, 0, 0.7);
   svg {
     fill: currentColor;
   }
   &.on {
-    background: var(--chef-orange);
-    border-color: var(--chef-orange);
-    color: var(--chef-black);
-    box-shadow: var(--shadow-sm) var(--shadow-sm) 0 var(--chef-black);
+    background: var(--chef-cream);
+    border-color: var(--chef-cream);
   }
 }
 
-/* NEXT SHOW: a venue marquee with a row of bulbs above and below */
-.marquee {
-  --bulb: var(--chef-orange);
-  position: relative;
+/* NEXT SHOW: a ticket with notched sides and marquee bulbs */
+.ticket {
   margin-top: 2.75rem;
   width: min(560px, 100%);
-  min-height: 9.5rem;
-  padding: 1.35rem 1.5rem;
+  filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.45));
+}
+
+.marquee {
+  --bulb: var(--chef-mustard);
+  --notch: 15px;
+  position: relative;
+  min-height: 9.75rem;
+  padding: 1.5rem 2.25rem 1.35rem;
   box-sizing: border-box;
-  background: var(--chef-black);
-  border: 2px solid var(--chef-white);
-  box-shadow: var(--shadow-md) var(--shadow-md) 0 var(--chef-orange);
-  color: var(--chef-white);
+  border-radius: var(--radius-md);
+  background:
+    var(--grain),
+    radial-gradient(120% 140% at 50% 0%, #3a2440, var(--chef-ink) 70%);
+  color: var(--chef-cream);
   text-align: center;
+  /* Ticket notches, one in each side */
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+
+  /* Thin stripes down the inner edge, like a printed ticket border */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 1px solid rgba(242, 179, 61, 0.35);
+    border-radius: calc(var(--radius-md) - 5px);
+    pointer-events: none;
+  }
 
   &.loading {
     opacity: 0.6;
@@ -83,16 +154,17 @@
 
 .bulbs {
   position: absolute;
-  left: 10px;
-  right: 10px;
+  left: 28px;
+  right: 28px;
   height: 6px;
-  background: radial-gradient(circle, var(--bulb) 2.4px, transparent 3px) 0 0 / 16px 6px repeat-x;
+  background: radial-gradient(circle, var(--bulb) 2.3px, transparent 3px) 0 0 / 16px 6px repeat-x;
+  filter: drop-shadow(0 0 3px rgba(242, 179, 61, 0.9));
   animation: chase 1.2s steps(2) infinite;
   &.top {
-    top: 6px;
+    top: 14px;
   }
   &.bottom {
-    bottom: 6px;
+    bottom: 14px;
     animation-delay: -0.6s;
   }
 }
@@ -103,14 +175,14 @@
 }
 
 .kicker {
-  margin: 0.35rem 0 0.4rem;
+  margin: 0.45rem 0 0.35rem;
   font-size: var(--step--1);
   line-height: var(--lh--1);
   font-weight: 700;
-  font-stretch: 112%;
-  letter-spacing: 0.14em;
+  font-stretch: 115%;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--chef-orange);
+  color: var(--chef-mustard);
 }
 
 .headline {
@@ -134,6 +206,7 @@
     font-stretch: 112%;
     font-size: var(--step-0);
     text-transform: none;
+    color: var(--chef-mustard);
   }
 }
 
@@ -142,8 +215,8 @@
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 0.9rem 1rem;
-  margin: 1.1rem 0 0.5rem;
+  gap: 0.75rem 0.9rem;
+  margin: 1.15rem 0 0.65rem;
 }
 
 .door {
@@ -154,7 +227,7 @@
 @media (max-width: 768px) {
   .hero {
     min-height: 0;
-    padding: 5.25rem 1.25rem 2.5rem;
+    padding: 5.25rem 1.25rem 2.75rem;
   }
   .hero-weather {
     top: 0.9rem;
@@ -166,9 +239,12 @@
   .hero-play {
     margin-top: 1.75rem;
   }
-  .marquee {
+  .ticket {
     margin-top: 2rem;
-    padding: 1.2rem 1rem;
+  }
+  .marquee {
+    --notch: 12px;
+    padding: 1.35rem 1.4rem 1.2rem;
   }
   .headline {
     font-size: 1.15rem;
@@ -179,7 +255,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bulbs {
+  .bulbs,
+  .sunburst {
     animation: none;
   }
 }

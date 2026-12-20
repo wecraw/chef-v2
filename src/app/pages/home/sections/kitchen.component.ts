@@ -13,7 +13,7 @@ import { BackronymMachineComponent } from '../../../backronym/backronym-machine.
       <div class="section-strip" style="--strip-image: url('/assets/images/about-bg.webp')">
         <h2 id="kitchen-heading">The Kitchen</h2>
       </div>
-      <div class="color-block block-ink-plain">
+      <div class="color-block block-plum">
         <p class="bio">
           Originated out of Chicago, Illinois in 2022, C.H.E.F. bakes in a strong variety of
           ingredients to its sound, including funk, psychedelia, blues, alternative, hip hop, jazz,
@@ -38,7 +38,7 @@ import { BackronymMachineComponent } from '../../../backronym/backronym-machine.
     .bio {
       max-width: 640px;
       margin: 0 auto;
-      color: var(--chef-white);
+      color: var(--chef-cream);
       font-size: var(--step-1);
       line-height: 1.45;
       font-weight: 500;

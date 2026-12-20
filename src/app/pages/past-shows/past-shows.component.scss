@@ -41,13 +41,29 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: url("/assets/images/live-bg-2.webp") center / cover no-repeat;
+  isolation: isolate;
+  /* Same duotone and racing stripes as the home page's section strips */
+  background:
+    linear-gradient(100deg, var(--chef-plum) 10%, var(--chef-tomato) 60%, var(--chef-orange)),
+    url("/assets/images/live-bg-2.webp") center / cover no-repeat,
+    var(--chef-ink);
+  background-blend-mode: color, normal, normal;
 
   &::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.45);
+    z-index: -1;
+    background: var(--grain), linear-gradient(to top, rgba(26, 20, 34, 0.7), rgba(26, 20, 34, 0.15));
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 18px;
+    background: var(--stripes);
   }
 
   h1 {
@@ -57,6 +73,11 @@ a {
     font-weight: 400;
     text-transform: uppercase;
     text-align: center;
+    color: var(--chef-cream);
+    text-shadow:
+      0.04em 0.04em 0 var(--chef-tomato),
+      0.08em 0.08em 0 var(--chef-orange),
+      0.12em 0.12em 0 var(--chef-mustard);
   }
 }
 
@@ -75,7 +96,7 @@ a {
     margin: 0 0 0.75rem;
     font-weight: 400;
     font-size: 2rem;
-    color: var(--chef-orange);
+    color: var(--chef-mustard);
   }
 }
 
@@ -83,7 +104,7 @@ a {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 2px solid var(--chef-white);
+  border-top: 3px solid var(--chef-orange);
 }
 
 .show-row {
@@ -91,10 +112,11 @@ a {
   align-items: baseline;
   gap: 0.75rem;
   padding: 0.85rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+  border-bottom: 1px solid rgba(246, 234, 214, 0.16);
 
   .venue {
     font-size: 1.1rem;
+    color: var(--chef-cream);
   }
 
   .leader {
@@ -104,6 +126,9 @@ a {
   }
 
   .date {
+    font-family: var(--font-text);
+    font-weight: 700;
+    color: var(--chef-mustard);
     font-size: 0.95rem;
     font-variant-numeric: tabular-nums;
     opacity: 0.85;
@@ -116,7 +141,8 @@ a {
   background: var(--chef-black);
   color: var(--chef-white);
   border: 2px solid var(--chef-white);
-  padding: 0.3rem 0.6rem;
+  border-radius: var(--radius-pill);
+  padding: 0.3rem 0.7rem;
   font-size: 0.7rem;
   &:hover {
     background: var(--chef-danger);

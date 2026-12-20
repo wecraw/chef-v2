@@ -1,4 +1,4 @@
-import { Component, Input, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Input, OnDestroy, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { ChefLogoComponent } from '../../../music/chef-logo.component';
@@ -21,11 +21,14 @@ export const INSTAGRAM_URL = 'https://instagram.com/bandcalledchef';
   templateUrl: './hero.component.html',
   styleUrl: './hero.component.scss',
 })
-export class HeroSectionComponent {
+export class HeroSectionComponent implements AfterViewInit, OnDestroy {
   /** Smaller logo spread on phones. */
   @Input() isMobile = false;
 
   readonly player = inject(PlayerService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private stopFrames?: () => void;
+  private glow = 0;
   private readonly featured = TRACKS.find((t) => t.id === FEATURED_TRACK_ID)!;
   readonly instagramUrl = INSTAGRAM_URL;
 
@@ -42,6 +45,24 @@ export class HeroSectionComponent {
     return `${d.day} ${d.month} ${d.date}`;
   }
   readonly countdown = countdown;
+
+  /**
+   * Feed the music's energy and kick into CSS variables so the sunburst
+   * swells and brightens with the song. Runs outside change detection.
+   */
+  ngAfterViewInit() {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const style = this.host.nativeElement.style;
+    this.stopFrames = this.player.onFrame(({ energy, kick }) => {
+      const target = Math.min(1, energy * 3 + kick * 0.6);
+      this.glow += (target - this.glow) * 0.2;
+      style.setProperty('--energy', this.glow.toFixed(3));
+    });
+  }
+
+  ngOnDestroy() {
+    this.stopFrames?.();
+  }
 
   /** Start with the featured single, then pause/resume whatever is playing. */
   heroPlay() {

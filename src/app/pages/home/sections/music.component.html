@@ -3,12 +3,23 @@
     <h2 id="music-heading">Music</h2>
   </div>
 
-  <div class="color-block block-sky">
+  <div class="color-block block-cream">
     <!-- Newest single -->
     <div class="featured">
       <!-- Clicking the art also plays; the play button is the accessible control. -->
-      <div class="cover" [class.is-current]="player.isCurrent(featured)" (click)="player.toggle(featured)">
-        <img [src]="featured.cover" [alt]="featured.title + ' cover art'" />
+      <div
+        class="record"
+        [class.is-current]="player.isCurrent(featured)"
+        [class.is-playing]="player.isCurrent(featured) && player.isPlaying()"
+        (click)="player.toggle(featured)"
+      >
+        <!-- The record slides out of its sleeve, and spins while it plays -->
+        <div class="vinyl" aria-hidden="true">
+          <img class="vinyl-label" [src]="featured.cover" alt="" />
+        </div>
+        <div class="cover">
+          <img [src]="featured.cover" [alt]="featured.title + ' cover art'" />
+        </div>
       </div>
       <div class="featured-text">
         <p class="label">New single · {{ featured.year }}</p>

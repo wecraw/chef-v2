@@ -36,7 +36,7 @@
   text-underline-offset: 4px;
   &:hover,
   &:focus-visible {
-    text-decoration-color: var(--chef-white);
+    text-decoration-color: var(--chef-cream);
   }
 }
 
@@ -58,21 +58,30 @@
     font-weight: 700;
     font-size: var(--step--1);
     color: var(--chef-black);
-    background: var(--chef-white);
-    border: 2px solid var(--chef-black);
-    box-shadow: 3px 3px 0 var(--chef-black);
-    transition: background-color 0.15s, transform 0.1s, box-shadow 0.1s;
+    background: rgba(246, 234, 214, 0.85);
+    border: 2px solid transparent;
+    border-radius: var(--radius-pill);
+    transition: background-color 0.2s, color 0.2s, transform 0.2s;
 
     img {
       width: 20px;
       height: 20px;
+      transition: filter 0.2s;
     }
     &:hover {
-      background: var(--chef-orange);
+      background: var(--chef-ink);
+      color: var(--chef-cream);
+      transform: translateY(-1px);
+      img {
+        filter: invert(1);
+      }
     }
     &:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 var(--chef-black);
+      transform: scale(0.97);
+    }
+    &:focus-visible {
+      outline: 3px solid var(--chef-ink);
+      outline-offset: 2px;
     }
   }
 }
@@ -104,7 +113,7 @@
     opacity: 0.35;
   }
   &.is-admin {
-    color: var(--chef-orange);
+    color: var(--chef-plum);
     opacity: 0.8;
   }
   &:active {
