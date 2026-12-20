@@ -66,6 +66,16 @@ export const TRACKS: Track[] = [
     spotify: 'https://open.spotify.com/track/1sIzvVlPN5DbiI1BSVKvja',
     apple: 'https://music.apple.com/us/album/let-loose/1820099346?i=1820099347',
   },
+  {
+    id: 'interstate',
+    title: 'Interstate',
+    year: 2026,
+    cover: 'assets/images/interstate.webp',
+    preview:
+      'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d9/37/e0/d937e097-8247-fc2a-d6d6-a02c02a62bcf/mzaf_774800900031209961.plus.aac.p.m4a',
+    spotify: 'https://open.spotify.com/track/08qk58o4hsiN96ctc4M7wV',
+    apple: 'https://music.apple.com/us/album/interstate/6793409988?i=6793409989',
+  },
 ];
 
-export const FEATURED_TRACK_ID = 'let-loose';
+export const FEATURED_TRACK_ID = 'interstate';
