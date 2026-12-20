@@ -91,11 +91,14 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
     </div>
 
     <div class="controls">
+      <!-- One plain action. The label says what it does, and the shuffle icon
+           says the answer is random. -->
       <button type="button" class="chef-btn spin" (click)="spin()" [disabled]="spinning">
-        {{ spinning ? 'Changing the board…' : 'New specials' }}
-      </button>
-      <button type="button" class="chef-btn ghost share" (click)="share()" [disabled]="spinning">
-        {{ shareLabel }}
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 7h3.5c2 0 3.2.9 4.3 2.6l2.4 4.8c1.1 1.7 2.3 2.6 4.3 2.6H21M17.5 13.5 21 17l-3.5 3.5" />
+          <path d="M3 17h3.5c1.4 0 2.4-.4 3.2-1.2M21 7h-3.5c-1.4 0-2.4.4-3.2 1.2M17.5 3.5 21 7l-3.5 3.5" />
+        </svg>
+        {{ spinning ? 'Shuffling…' : 'Shuffle the words' }}
       </button>
     </div>
   `,
@@ -243,8 +246,17 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       margin-top: 1.4rem;
     }
     .spin {
-      min-width: 12.5rem;
-      justify-content: center;
+      min-width: 14rem;
+    }
+    .icon {
+      flex: none;
+      width: 1.15em;
+      height: 1.15em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     .controls .chef-btn:disabled {
       opacity: 0.6;
@@ -290,9 +302,6 @@ export class BackronymMachineComponent {
     strip: [word],
   }));
   spinning = false;
-  /** Phones get the share sheet; elsewhere this copies the line. */
-  private readonly defaultShareLabel = typeof navigator !== 'undefined' && 'share' in navigator ? 'Share' : 'Copy';
-  shareLabel = this.defaultShareLabel;
 
   /** The board's heading, one plastic letter at a time (spaces kept). */
   readonly headLetters = [...'Today’s specials'];
@@ -309,7 +318,6 @@ export class BackronymMachineComponent {
   async spin() {
     if (this.spinning) return;
     this.spinning = true;
-    this.shareLabel = this.defaultShareLabel;
 
     const targets =
       Math.random() < JACKPOT_CHANCE
@@ -359,20 +367,5 @@ export class BackronymMachineComponent {
     }
 
     this.spinning = false;
-  }
-
-  async share() {
-    const text = `C.H.E.F. = ${this.phrase}`;
-    try {
-      if (navigator.share) {
-        await navigator.share({ text, url: 'https://bandcalledchef.com/' });
-        return;
-      }
-      await navigator.clipboard.writeText(`${text} · bandcalledchef.com`);
-      this.shareLabel = 'Copied!';
-    } catch (err: any) {
-      // Closing the share sheet is not an error worth showing.
-      if (err?.name !== 'AbortError') this.shareLabel = "Couldn't copy";
-    }
   }
 }
