@@ -12,7 +12,7 @@ export const INSTAGRAM_URL = 'https://instagram.com/bandcalledchef';
 
 /**
  * First screen: the logo, the play button and the next show on a marquee
- * card, with Chicago weather and a song for it in the corner.
+ * card, with Chicago weather in the corner.
  */
 @Component({
   selector: 'app-hero-section',

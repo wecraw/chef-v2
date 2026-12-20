@@ -28,20 +28,12 @@ const OFFICIAL = [...chefNames, ...ABOUT_LINES]
   .filter((w): w is string[] => w !== null);
 const POOLS = LETTERS.map((_, i) => [...new Set(OFFICIAL.map((w) => w[i]))]);
 
-/** Said under a result that isn't one of the band's own. */
-const UNOFFICIAL = [
-  'Unofficial. Still accurate.',
-  'Pending band approval.',
-  'The band can neither confirm nor deny.',
-  'Close enough.',
-  'Certified homegrown.',
-];
+/** How often a spin lands on one of the band's own lines, all four words. */
 const JACKPOT_CHANCE = 0.1;
 
 interface Reel {
   letter: string;
   word: string;
-  locked: boolean;
   /** Words the reel scrolls through on a spin; the last one is where it stops. */
   strip: string[];
 }
@@ -50,8 +42,8 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
 
 /**
  * A four-reel slot machine for what C.H.E.F. stands for, built from the
- * band's own list in chefNames.ts. Tap a letter to lock its word, spin the
- * rest. Every so often it lands on one of the band's official ones.
+ * band's own list in chefNames.ts. Every so often it lands on one of the
+ * band's own lines.
  * Runs entirely in the browser.
  */
 @Component({
@@ -59,50 +51,37 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
   standalone: true,
   template: `
     <p class="eyebrow">What does C.H.E.F. stand for?</p>
-    <div class="machine" [class.jackpot]="official && !spinning">
-      <div class="reels">
-        @for (reel of reels; track reel.letter; let i = $index) {
-          <button
-            type="button"
-            class="reel-row"
-            [class.locked]="reel.locked"
-            [attr.aria-pressed]="reel.locked"
-            [attr.aria-label]="'Lock ' + reel.word"
-            (click)="toggleLock(i)"
-          >
-            <span class="initial" aria-hidden="true">{{ reel.letter }}</span>
-            <span class="window" aria-hidden="true">
+    <div class="machine">
+      <div class="reels" aria-hidden="true">
+        @for (reel of reels; track reel.letter) {
+          <div class="reel-row">
+            <span class="initial">{{ reel.letter }}</span>
+            <span class="window">
               <span class="strip" #strip>
                 @for (word of reel.strip; track $index) {
                   <span class="word">{{ word.slice(1) }}</span>
                 }
               </span>
             </span>
-            <svg class="lock" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="4" y="11" width="16" height="10" rx="2" />
-              <path [attr.d]="reel.locked ? 'M8 11V7.5a4 4 0 0 1 8 0V11' : 'M8 11V7.5a4 4 0 0 1 7.8-1.2'" />
-            </svg>
-          </button>
+          </div>
         }
       </div>
 
       <div class="actions">
-        <button type="button" class="spin" (click)="spin()" [disabled]="spinning || allLocked">
-          {{ allLocked ? 'All locked' : 'Spin' }}
+        <button type="button" class="spin" (click)="spin()" [disabled]="spinning">
+          Spin
         </button>
         <button type="button" class="share" (click)="share()" [disabled]="spinning">
           {{ shareLabel }}
         </button>
       </div>
 
-      <p class="verdict" [class.official]="official" aria-live="polite">
+      <p class="sr-only" aria-live="polite">
         @if (!spinning) {
-          <span class="sr-only">C.H.E.F.: {{ phrase }}. </span>
-          {{ verdict }}
+          C.H.E.F.: {{ phrase }}.
         }
       </p>
     </div>
-    <p class="hint">Tap a letter to keep its word.</p>
   `,
   styles: `
     :host {
@@ -114,8 +93,6 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
     }
     /* Reels stay in the display face; everything around them is text. */
     .eyebrow,
-    .verdict,
-    .hint,
     .spin,
     .share {
       font-family: var(--font-text);
@@ -134,11 +111,7 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       background: var(--chef-black);
       border: 2px solid var(--chef-white);
       box-shadow: 6px 6px 0 var(--chef-orange);
-      padding: 1.25rem 1.25rem 1rem;
-      transition: box-shadow 0.3s;
-    }
-    .machine.jackpot {
-      box-shadow: 6px 6px 0 var(--chef-white), 0 0 0 4px var(--chef-orange);
+      padding: 1.25rem;
     }
     button {
       font: inherit;
@@ -154,12 +127,8 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       display: flex;
       align-items: center;
       gap: 0.14em;
-      width: 100%;
       padding: 0.12em 0;
-      background: none;
-      border: none;
       font-size: 2.1rem;
-      text-align: left;
     }
     .initial {
       flex: none;
@@ -170,10 +139,6 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       background: var(--chef-white);
       color: var(--chef-black);
       line-height: 1;
-      transition: background-color 0.15s;
-    }
-    .locked .initial {
-      background: var(--chef-orange);
     }
     .window {
       flex: 1;
@@ -190,25 +155,6 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       height: var(--h);
       line-height: var(--h);
       white-space: nowrap;
-    }
-    .lock {
-      flex: none;
-      width: 0.6em;
-      height: 0.6em;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2.2;
-      stroke-linecap: round;
-      opacity: 0;
-      transition: opacity 0.15s;
-    }
-    .reel-row:hover .lock,
-    .reel-row:focus-visible .lock {
-      opacity: 0.45;
-    }
-    .locked .lock {
-      opacity: 1;
-      color: var(--chef-orange);
     }
     .actions {
       display: flex;
@@ -248,32 +194,6 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       cursor: default;
       opacity: 0.55;
     }
-    .verdict {
-      min-height: 1.3em;
-      margin: 0.9rem 0 0;
-      font-size: 0.85rem;
-      text-align: center;
-      opacity: 0.75;
-    }
-    .verdict.official {
-      color: var(--chef-orange);
-      opacity: 1;
-      animation: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4);
-    }
-    @keyframes pop {
-      from {
-        transform: scale(0.6);
-      }
-      to {
-        transform: scale(1);
-      }
-    }
-    .hint {
-      margin: 0.9rem 0 0;
-      font-size: 0.72rem;
-      text-align: center;
-      opacity: 0.5;
-    }
     .sr-only {
       position: absolute;
       width: 1px;
@@ -284,14 +204,11 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
     }
     @media (max-width: 576px) {
       .machine {
-        padding: 1rem 0.9rem 0.85rem;
+        padding: 1rem 0.9rem;
         box-shadow: 4px 4px 0 var(--chef-orange);
       }
       .reel-row {
         font-size: 1.45rem;
-      }
-      .lock {
-        opacity: 0.25;
       }
     }
   `,
@@ -304,40 +221,26 @@ export class BackronymMachineComponent {
   reels: Reel[] = chefWords('Chicago Homegrown Established Funk')!.map((word, i) => ({
     letter: LETTERS[i],
     word,
-    locked: false,
     strip: [word],
   }));
   spinning = false;
-  official = true;
-  verdict = '★ Official C.H.E.F. ★';
   /** Phones get the share sheet; elsewhere this copies the line. */
   private readonly defaultShareLabel = typeof navigator !== 'undefined' && 'share' in navigator ? 'Share' : 'Copy';
   shareLabel = this.defaultShareLabel;
-
-  get allLocked() {
-    return this.reels.every((r) => r.locked);
-  }
 
   get phrase() {
     return this.reels.map((r) => r.word).join(' ');
   }
 
-  toggleLock(i: number) {
-    if (this.spinning) return;
-    this.reels[i].locked = !this.reels[i].locked;
-  }
-
   async spin() {
-    if (this.spinning || this.allLocked) return;
+    if (this.spinning) return;
     this.spinning = true;
     this.shareLabel = this.defaultShareLabel;
 
-    const noneLocked = this.reels.every((r) => !r.locked);
     const targets =
-      noneLocked && Math.random() < JACKPOT_CHANCE
+      Math.random() < JACKPOT_CHANCE
         ? pick(OFFICIAL)
         : this.reels.map((r, i) => {
-            if (r.locked) return r.word;
             let word = pick(POOLS[i]);
             while (word === r.word && POOLS[i].length > 1) word = pick(POOLS[i]);
             return word;
@@ -348,18 +251,15 @@ export class BackronymMachineComponent {
       // Fill each spinning reel with a run of words ending on its target.
       // Later reels run longer so they stop one after another.
       this.reels.forEach((r, i) => {
-        if (r.locked) return;
         const run = Array.from({ length: 12 + i * 5 }, () => pick(POOLS[i]));
         r.strip = [r.word, ...run, targets[i]];
       });
       this.cdr.detectChanges();
 
       const strips = this.strips.toArray();
-      const animations = this.reels.flatMap((r, i) => {
-        if (r.locked) return [];
+      const animations = this.reels.map((r, i) => {
         const end = ((r.strip.length - 1) / r.strip.length) * 100;
-        return [
-          strips[i].nativeElement.animate(
+        return strips[i].nativeElement.animate(
             [{ transform: 'translateY(0)' }, { transform: `translateY(-${end}%)` }],
             {
               duration: 1000 + i * 380,
@@ -367,8 +267,7 @@ export class BackronymMachineComponent {
               easing: 'cubic-bezier(0.15, 0.75, 0.3, 1.08)',
               fill: 'forwards',
             }
-          ),
-        ];
+          );
       });
       await Promise.all(animations.map((a) => a.finished));
 
@@ -385,9 +284,6 @@ export class BackronymMachineComponent {
       });
     }
 
-    const words = this.reels.map((r) => r.word);
-    this.official = OFFICIAL.some((o) => o.every((w, i) => w === words[i]));
-    this.verdict = this.official ? '★ Official C.H.E.F. ★' : pick(UNOFFICIAL);
     this.spinning = false;
   }
 

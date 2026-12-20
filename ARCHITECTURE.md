@@ -43,7 +43,7 @@ main.ts
        │    └─ past shows (venue + date) grouped by year, newest first
        │
        └─ /  → HomeComponent (pages/home/: header, social rail, JSON-LD)
-            ├─ sections/hero      ← logo, Press play, next-show marquee, weather + song pairing
+            ├─ sections/hero      ← logo, Press play, next-show marquee, weather
             ├─ sections/music     ← newest single + all-songs grid
             ├─ sections/live      ← upcoming shows, Add to calendar, admin editor
             ├─ sections/kitchen   ← bio + backronym machine
@@ -72,7 +72,7 @@ All are standalone (`standalone: true`) and imported directly where used.
   properties rather than hex values.
 - **[WeatherComponent](src/app/weather/weather.component.ts)** — fetches current
   Chicago temperature from the public Open-Meteo API via `HttpClient` and maps
-  the weather code to a logo-style SVG icon (`weather-icon.component.ts`). One shared fetch (`WeatherService`); the hero copy also suggests a song for the weather (`weather-pairing.ts`). Self-contained (inline template +
+  the weather code to a logo-style SVG icon (`weather-icon.component.ts`). One shared fetch (`WeatherService`). Self-contained (inline template +
   styles).
 - **[chefNames.ts](src/app/chefNames.ts)** — static list of names fed into the
   backronym machine.
