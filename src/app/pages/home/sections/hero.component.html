@@ -31,24 +31,13 @@
         <span>Guest check</span>
         <span class="check-no">No. {{ next() ? serial(next()!.date) : '0000' }}</span>
       </p>
-      <div class="check-meta">
-        <span><small>Date</small><b>{{ next() ? shortDate(next()!.date) : '' }}</b></span>
-        <span><small>Table</small><b>Front row</b></span>
-        <span><small>Server</small><b>C.H.E.F.</b></span>
-      </div>
-
       @if (next(); as show) {
         <p class="line"><span class="qty">1</span><span class="item venue">Live at {{ show.name }}</span></p>
         <p class="line">
           <span class="qty"></span>
           <span class="item">
             {{ marqueeDate(show.date).day }}, {{ marqueeDate(show.date).month }} {{ marqueeDate(show.date).date }}
-            {{ marqueeDate(show.date).year }}
           </span>
-        </p>
-        <p class="line total">
-          <span class="qty"></span>
-          <span class="label">Next show</span>
           <span class="circled">{{ countdown(show.date) }}</span>
         </p>
         <div class="actions">
@@ -61,13 +50,10 @@
         </div>
       } @else if (next() === null) {
         <p class="line"><span class="qty">1</span><span class="item venue">Next show: coming soon</span></p>
-        <p class="line"><span class="qty"></span><span class="item">Ask your server</span></p>
         <div class="actions">
           <a class="tix" [href]="instagramUrl" target="_blank" rel="noopener">Follow &#64;bandcalledchef</a>
         </div>
       }
-
-      <p class="check-foot" aria-hidden="true">Thank you · Call again</p>
     </div>
   </div>
 </section>

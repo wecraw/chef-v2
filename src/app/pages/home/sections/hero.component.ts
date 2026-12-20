@@ -46,11 +46,6 @@ export class HeroSectionComponent implements AfterViewInit, OnDestroy {
     return iso.slice(5, 10).replace('-', '');
   }
 
-  /** Date as a server would scribble it: 2027-01-08 → "1/8/27". */
-  shortDate(iso: string): string {
-    return `${+iso.slice(5, 7)}/${+iso.slice(8, 10)}/${iso.slice(2, 4)}`;
-  }
-
   /** "FRI JAN 8" */
   dateLabel(iso: string): string {
     const d = marqueeDate(iso);

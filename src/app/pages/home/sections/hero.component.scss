@@ -122,7 +122,7 @@
   position: relative;
   margin-top: 2.75rem;
   width: min(430px, 100%);
-  padding: 1.35rem 1.4rem 0;
+  padding: 1.3rem 1.4rem 0.2rem;
   box-sizing: border-box;
   text-align: left;
   color: var(--print);
@@ -147,13 +147,12 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin: 0;
-  padding: 0.45rem 0.7rem 0.4rem;
-  background: var(--print);
-  color: var(--stock);
+  margin: 0 0 0.2rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 2px solid var(--print);
   font-family: var(--font-display);
-  font-size: 1.05rem;
-  letter-spacing: 0.14em;
+  font-size: 1rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   line-height: 1;
 }
@@ -164,42 +163,7 @@
   font-weight: 800;
   font-stretch: 112%;
   letter-spacing: 0.08em;
-  padding: 0.15rem 0.4rem;
-  background: var(--stock);
   color: var(--serial);
-}
-
-/* Date / Table / Server boxes */
-.check-meta {
-  display: grid;
-  grid-template-columns: 0.9fr 1.1fr 1fr;
-  border: 1.5px solid var(--print);
-  border-top: none;
-  span {
-    display: flex;
-    flex-direction: column;
-    padding: 0.2rem 0.5rem 0.25rem;
-    min-width: 0;
-  }
-  span + span {
-    border-left: 1.5px solid var(--print);
-  }
-  small {
-    font-size: 0.625rem;
-    font-weight: 800;
-    font-stretch: 118%;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-  }
-  b {
-    font-family: var(--font-pen);
-    font-weight: 600;
-    font-size: 1.3rem;
-    line-height: 1.05;
-    color: var(--pen);
-    white-space: nowrap;
-    rotate: -1deg;
-  }
 }
 
 /* Ruled order lines, with the red quantity column */
@@ -234,31 +198,15 @@
     color: var(--pen);
     overflow-wrap: anywhere;
   }
-  /* The venue gets underlined twice, the way servers flag a big order */
   .venue {
     font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.2rem);
-    text-decoration: underline double rgba(35, 58, 140, 0.55);
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 5px;
-  }
-}
-
-.line.total {
-  align-items: center;
-  border-bottom: 3px double var(--print);
-  .label {
-    flex: 1;
-    font-size: 0.75rem;
-    font-weight: 900;
-    font-stretch: 118%;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
   }
 }
 
 /* Countdown circled in red pen */
 .circled {
-  margin: 0.25rem 0.2rem 0.25rem 0;
+  align-self: center;
+  margin: 0.3rem 0.2rem 0.3rem 0;
   padding: 0.05rem 0.6rem 0.1rem;
   border: 2px solid var(--serial);
   border-radius: 48% 52% 45% 55% / 60% 50% 50% 40%;
@@ -331,19 +279,6 @@
   font-stretch: 110%;
 }
 
-/* Customer receipt, below the perforation */
-.check-foot {
-  margin: 0 -1.4rem;
-  padding: 0.55rem 1.4rem 0.7rem;
-  border-top: 2px dashed var(--rule);
-  font-size: 0.6875rem;
-  font-weight: 800;
-  font-stretch: 118%;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  text-align: center;
-}
-
 @media (max-width: 768px) {
   .hero {
     min-height: 0;
@@ -363,12 +298,6 @@
     margin-top: 2rem;
     padding: 1.15rem 1rem 0;
     rotate: -1.5deg;
-  }
-  .check-foot {
-    margin: 0 -1rem;
-  }
-  .check-meta b {
-    font-size: 1.15rem;
   }
 }
 
