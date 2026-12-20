@@ -9,6 +9,7 @@ import { NgTiltModule } from '@geometricpanda/angular-tilt';
 import { chefNames } from '../../chefNames';
 import { WeatherComponent } from '../../weather/weather.component';
 import { AuthService } from '../../services/auth.service';
+import { SeoService } from '../../services/seo.service';
 import { RouterLink } from '@angular/router';
 import {
   Show,
@@ -60,6 +61,13 @@ export class HomeComponent {
   private document = inject(DOCUMENT);
 
   constructor() {
+    // Restore the home page's tags (index.html has the same values) when
+    // navigating back from another route.
+    inject(SeoService).setPage(
+      '/',
+      'C.H.E.F. is a Chicago band cooking up funk, psychedelia, blues, hip hop, jazz and more. Stream the music and catch the next live show.'
+    );
+
     // Publish upcoming shows as schema.org events so Google can list them.
     this.shows$
       .pipe(takeUntilDestroyed())

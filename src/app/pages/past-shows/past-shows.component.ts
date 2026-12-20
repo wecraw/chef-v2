@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
+import { SeoService } from '../../services/seo.service';
 import {
   Show,
   ShowsService,
@@ -26,6 +27,13 @@ interface YearGroup {
 export class PastShowsComponent {
   private showsService = inject(ShowsService);
   readonly isAdmin$ = inject(AuthService).isAdmin$;
+
+  constructor() {
+    inject(SeoService).setPage(
+      '/past-shows',
+      'Every show C.H.E.F. has played, from Chicago venues like Schubas, Lincoln Hall and Martyrs\'. See the archive and catch the next one.'
+    );
+  }
   readonly formatShowDate = formatShowDate;
 
   readonly years$ = this.showsService.shows$.pipe(
