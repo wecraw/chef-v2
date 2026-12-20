@@ -375,6 +375,19 @@
   .album-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  /* Title over year, so short phone columns show whole titles */
+  .album-caption .album-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+  }
+  .album-caption .album-leader {
+    display: none;
+  }
+  .album-caption .album-title {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
