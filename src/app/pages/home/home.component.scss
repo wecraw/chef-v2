@@ -405,7 +405,9 @@ header {
   margin-left: auto;
   margin-right: auto;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  // minmax(0, …) lets the columns shrink below their content's width, so long
+  // titles can't push the page wider than a phone screen.
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2.75rem 1rem;
   .album-card {
     height: fit-content;
@@ -1145,8 +1147,11 @@ $admin-accent: $color5;
   .album-grid .album-caption {
     margin-top: 0.8rem;
     gap: 0.6rem;
+    // Title over year, so short phone columns show whole titles.
     .album-meta {
-      gap: 0.4rem;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.15rem;
     }
     .album-index,
     .album-leader {
@@ -1154,10 +1159,11 @@ $admin-accent: $color5;
     }
     .album-title {
       font-size: 0.85rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
     .album-year {
       font-size: 0.7rem;
-      margin-left: auto;
     }
   }
 
