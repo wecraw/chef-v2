@@ -24,11 +24,11 @@
       <span>{{ player.isOn() ? player.current()?.title : 'Press play' }}</span>
     </button>
 
-    <!-- Next show, as a diner guest check torn off the pad and filled in
+    <!-- Next show, on a diner guest check torn off the pad and filled in
          by hand. Same size while loading so nothing jumps. -->
     <div class="check" [class.loading]="next() === undefined" aria-live="polite">
       <p class="check-head">
-        <span>Guest check</span>
+        <span>Next show</span>
         <span class="check-no">No. {{ next() ? serial(next()!.date) : '0000' }}</span>
       </p>
       @if (next(); as show) {
@@ -49,7 +49,7 @@
           <button type="button" class="cal" (click)="addToCalendar(show)">+ Add to calendar</button>
         </div>
       } @else if (next() === null) {
-        <p class="line"><span class="qty">1</span><span class="item venue">Next show: coming soon</span></p>
+        <p class="line"><span class="qty">1</span><span class="item venue">Coming soon</span></p>
         <div class="actions">
           <a class="tix" [href]="instagramUrl" target="_blank" rel="noopener">Follow &#64;bandcalledchef</a>
         </div>
