@@ -10,8 +10,8 @@ export interface BandMember {
 
 /** The line-up, left to right. Photos live in assets/images/members/. */
 export const BAND_MEMBERS: BandMember[] = [
-  { name: 'Mike', photo: 'assets/images/members/mike.webp' },
-  { name: 'Shanny', photo: 'assets/images/members/shanny.webp' },
+  { name: 'Mike', instagram: 'deats.beats', photo: 'assets/images/members/mike.webp' },
+  { name: 'Shanny', instagram: 'ericshannyhanny', photo: 'assets/images/members/shanny.webp' },
   { name: 'Trev', instagram: 'tecvor32', photo: 'assets/images/members/trev.webp' },
   { name: 'Geo', instagram: '_geo_smith_', photo: 'assets/images/members/geo.webp' },
 ];
