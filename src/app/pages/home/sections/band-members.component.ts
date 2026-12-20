@@ -2,14 +2,21 @@ import { Component } from '@angular/core';
 
 export interface BandMember {
   name: string;
-  /** Instagram handle, without the @. */
-  instagram: string;
+  /** Instagram handle, without the @. Unset → links to the band's account. */
+  instagram?: string;
   /** Local copy of their Instagram profile picture (IG CDN links expire). */
   photo: string;
 }
 
 /** The line-up, left to right. Photos live in assets/images/members/. */
-export const BAND_MEMBERS: BandMember[] = [];
+export const BAND_MEMBERS: BandMember[] = [
+  { name: 'Mike', photo: 'assets/images/members/mike.webp' },
+  { name: 'Shanny', photo: 'assets/images/members/shanny.webp' },
+  { name: 'Trev', instagram: 'tecvor32', photo: 'assets/images/members/trev.webp' },
+  { name: 'Geo', instagram: '_geo_smith_', photo: 'assets/images/members/geo.webp' },
+];
+
+const BAND_INSTAGRAM = 'bandcalledchef';
 
 /** The kitchen staff: a toque-topped portrait per member, linking to their Instagram. */
 @Component({
@@ -17,11 +24,11 @@ export const BAND_MEMBERS: BandMember[] = [];
   standalone: true,
   template: `
     <ul class="crew" aria-label="Band members">
-      @for (m of members; track m.instagram) {
+      @for (m of members; track m.name) {
         <li>
           <a
             class="cook"
-            [href]="'https://instagram.com/' + m.instagram"
+            [href]="'https://instagram.com/' + (m.instagram ?? bandInstagram)"
             target="_blank"
             rel="noopener"
             [attr.aria-label]="m.name + ' on Instagram'"
@@ -38,7 +45,9 @@ export const BAND_MEMBERS: BandMember[] = [];
               </svg>
             </span>
             <span class="name">{{ m.name }}</span>
-            <span class="handle">&#64;{{ m.instagram }}</span>
+            @if (m.instagram) {
+              <span class="handle">&#64;{{ m.instagram }}</span>
+            }
           </a>
         </li>
       }
@@ -160,4 +169,5 @@ export const BAND_MEMBERS: BandMember[] = [];
 })
 export class BandMembersComponent {
   readonly members = BAND_MEMBERS;
+  readonly bandInstagram = BAND_INSTAGRAM;
 }
