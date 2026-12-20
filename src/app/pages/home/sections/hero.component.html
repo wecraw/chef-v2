@@ -12,7 +12,7 @@
       class="chef-btn hero-play"
       [class.on]="player.isOn()"
       (click)="heroPlay()"
-      [attr.aria-label]="player.isOn() ? 'Pause' : 'Play C.H.E.F.'"
+      [attr.aria-label]="player.isOn() ? 'Pause' : 'Try a sample'"
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         @if (player.isOn()) {
@@ -21,7 +21,7 @@
           <path d="M8 4.5v15l12-7.5z" />
         }
       </svg>
-      <span>{{ player.isOn() ? player.current()?.title : 'Press play' }}</span>
+      <span>{{ player.isOn() ? player.current()?.title : 'Try a sample' }}</span>
     </button>
 
     <!-- Next show, on a diner guest check torn off the pad and filled in

@@ -43,7 +43,7 @@ main.ts
        │    └─ past shows (venue + date) grouped by year, newest first
        │
        └─ /  → HomeComponent (pages/home/: header, social rail, JSON-LD)
-            ├─ sections/hero      ← logo, Press play, next-show marquee, weather
+            ├─ sections/hero      ← logo, "Try a sample" play button, next-show guest check, weather
             ├─ sections/music     ← newest single + all-songs grid
             ├─ sections/live      ← upcoming shows, Add to calendar, admin editor
             ├─ sections/kitchen   ← bio + backronym machine
