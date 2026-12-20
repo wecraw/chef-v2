@@ -22,6 +22,10 @@ export interface Show {
   ticketsAvailable: boolean;
   /** When true, tickets are sold at the door — replaces the purchase link. */
   atDoor?: boolean;
+  /** "instagram" when created by scripts/sync-shows.mjs; absent for hand-entered shows. */
+  source?: string;
+  /** Instagram post the show was found in (sync-created shows only). */
+  igPostUrl?: string;
 }
 
 @Injectable({ providedIn: 'root' })
