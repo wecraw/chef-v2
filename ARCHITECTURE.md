@@ -40,7 +40,7 @@ main.ts
             ├─ MarqueeFullscreenComponent   ← full-width scrolling ticker
             ├─ MarqueeComponent             ← inline scrolling ticker
             ├─ WeatherComponent             ← Chicago weather via Open-Meteo
-            ├─ TiltDirective ([appTilt])    ← 3D mouse/gyro tilt effect
+            ├─ NgTiltModule ([ngTilt])      ← 3D hover tilt (@geometricpanda/angular-tilt)
             │
             ├─ AuthService    (injected)    ← Google auth + admin check
             └─ ShowsService   (injected)    ← Firestore CRUD for shows
@@ -62,12 +62,10 @@ All are standalone (`standalone: true`) and imported directly where used.
   scrolling-text tickers using CSS keyframe animations and `<ng-content>`.
 - **[WeatherComponent](src/app/weather/weather.component.ts)** — fetches current
   Chicago temperature from the public Open-Meteo API via `HttpClient` and maps
-  the weather code to an OpenWeatherMap icon. Self-contained (inline template +
+  the weather code to an OpenWeatherMap icon (day or night variant via `is_day`). Self-contained (inline template +
   styles).
-- **[TiltDirective](src/app/tilt.directive.ts)** (`[appTilt]`) — applies a 3D
-  perspective tilt to an element, driven by device orientation
-  (`deviceorientation*`) on mobile or `mousemove` on desktop, throttled via
-  RxJS.
+- **`[ngTilt]`** — 3D hover tilt with glare on the album covers, from the
+  `@geometricpanda/angular-tilt` package (`NgTiltModule`).
 - **[chefNames.ts](src/app/chefNames.ts)** — static list of names fed into the
   marquees.
 

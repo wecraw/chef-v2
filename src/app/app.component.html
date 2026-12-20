@@ -35,21 +35,24 @@
 
     <nav [class.mobile-nav]="isMobile">
       <button
+        type="button"
         class="hamburger-menu"
         (click)="toggleMobileMenu()"
         *ngIf="isMobile"
+        aria-label="Menu"
+        [attr.aria-expanded]="isMobileMenuOpen"
       >
         <div class="bar"></div>
         <div class="bar"></div>
         <div class="bar"></div>
       </button>
       <ul *ngIf="isMobileMenuOpen || !isMobile" [class.open]="isMobileMenuOpen">
-        <li><a (click)="scrollToSection('music-header')">Music</a></li>
-        <li><a (click)="scrollToSection('live')">Live</a></li>
-        <!-- <li><a (click)="scrollToSection('merch')">Merch</a></li> -->
-        <li><a (click)="scrollToSection('about')">About</a></li>
+        <li><a href="#music-header" (click)="$event.preventDefault(); scrollToSection('music-header')">Music</a></li>
+        <li><a href="#live" (click)="$event.preventDefault(); scrollToSection('live')">Live</a></li>
+        <!-- <li><a href="#merch" (click)="$event.preventDefault(); scrollToSection('merch')">Merch</a></li> -->
+        <li><a href="#about" (click)="$event.preventDefault(); scrollToSection('about')">About</a></li>
         <li>
-          <a (click)="scrollToSection('contact')">Contact</a>
+          <a href="#contact" (click)="$event.preventDefault(); scrollToSection('contact')">Contact</a>
         </li>
       </ul>
     </nav>
@@ -112,7 +115,7 @@
   ><span *ngFor="let name of chefNames"> {{ name }} •</span></marquee-fullscreen
 >
 <section>
-  <div class="section-content color-block color7 featured-section" id="music">
+  <div class="section-content color-block color7 featured-section" id="featured">
     <div class="album-featured">
       <a
         href="https://open.spotify.com/track/1sIzvVlPN5DbiI1BSVKvja?si=00f9fba27b724faf"
@@ -172,7 +175,7 @@
           glare="true"
           [maxGlare]="0.5"
         >
-          <img src="assets/images/kilgore.jpg" alt="Album 1" loading="lazy" />
+          <img src="assets/images/kilgore.jpg" alt="Kilgore" loading="lazy" />
         </div>
       </a>
       <a
@@ -187,7 +190,7 @@
           glare="true"
           [maxGlare]="0.5"
         >
-          <img src="assets/images/peach_funk.jpg" alt="Album 2" loading="lazy" />
+          <img src="assets/images/peach_funk.jpg" alt="Peach Funk" loading="lazy" />
         </div>
       </a>
       <a
@@ -202,7 +205,7 @@
           [maxGlare]="0.5"
           [scale]="1.05"
         >
-          <img src="assets/images/herbie_jam.jpg" alt="Album 3" loading="lazy" />
+          <img src="assets/images/herbie_jam.jpg" alt="Herbie Jam" loading="lazy" />
         </div>
       </a>
       <a
@@ -217,7 +220,7 @@
           glare="true"
           [maxGlare]="0.5"
         >
-          <img src="assets/images/fast_johnson.jpg" alt="Album 4" loading="lazy" />
+          <img src="assets/images/fast_johnson.jpg" alt="Fast Johnson" loading="lazy" />
         </div>
       </a>
       <a
@@ -232,7 +235,7 @@
           glare="true"
           [maxGlare]="0.5"
         >
-          <img src="assets/images/let_loose.jpg" alt="Album 5" loading="lazy" />
+          <img src="assets/images/let_loose.jpg" alt="Let Loose" loading="lazy" />
         </div>
       </a>
     </div>

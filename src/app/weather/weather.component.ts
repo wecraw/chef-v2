@@ -78,7 +78,9 @@ export class WeatherComponent implements OnInit {
           // If available, use the weather code to set the appropriate icon
           if (data.current_weather.weathercode !== undefined) {
             this.weatherCode = data.current_weather.weathercode;
-            this.iconUrl = this.getIconUrl(this.weatherCode!);
+            // is_day is 1 during daylight, 0 at night
+            const isDay = data.current_weather.is_day !== 0;
+            this.iconUrl = this.getIconUrl(this.weatherCode!, isDay);
           }
         }
       },
@@ -92,7 +94,12 @@ export class WeatherComponent implements OnInit {
    * Returns an icon URL based on the Open-Meteo weather code.
    * This mapping uses icons from OpenWeatherMap’s public CDN.
    */
-  private getIconUrl(weatherCode: number): string {
+  private getIconUrl(weatherCode: number, isDay: boolean): string {
+    // OpenWeatherMap icons end in "d" (day) or "n" (night)
+    return this.dayIconUrl(weatherCode).replace('d@2x', isDay ? 'd@2x' : 'n@2x');
+  }
+
+  private dayIconUrl(weatherCode: number): string {
     // Clear sky
     if (weatherCode === 0) {
       return 'https://openweathermap.org/img/wn/01d@2x.png';
