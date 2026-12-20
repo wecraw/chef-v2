@@ -27,7 +27,7 @@
               <div class="show-info">
                 <p class="show-name">{{ show.name }}</p>
                 <p class="show-desc">
-                  @if (address(show); as addr) {
+                  @if (shortAddress(show); as addr) {
                     <span>{{ addr }}</span>
                   }
                   <span class="soon">{{ countdown(show.date) }}</span>
@@ -63,7 +63,7 @@
         </ol>
         <!-- The rest of the page, still open -->
         <div class="spare" aria-hidden="true"></div>
-        <a routerLink="/past-shows" class="past-shows-link">Every past show &rarr;</a>
+        <a routerLink="/past-shows" class="past-shows-link">Past shows &rarr;</a>
       </div>
 
       <!-- ADMIN PANEL: only rendered for admins -->

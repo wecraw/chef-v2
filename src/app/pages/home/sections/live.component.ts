@@ -41,6 +41,11 @@ export class LiveSectionComponent {
     return show.address?.trim() || venueAddress(show.name, this.allShows());
   }
 
+  /** Address as written in the book: "3855 N Lincoln Ave, Chicago, IL", no ZIP. */
+  shortAddress(show: Show): string {
+    return this.address(show).replace(/\s+\d{5}(-\d{4})?$/, '');
+  }
+
   hasTickets(show: Show): boolean {
     return !show.atDoor && show.ticketsAvailable && !!show.ticketUrl?.trim();
   }
