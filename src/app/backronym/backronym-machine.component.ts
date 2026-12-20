@@ -51,29 +51,43 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
   standalone: true,
   template: `
     <p class="eyebrow">What does C.H.E.F. stand for?</p>
-    <div class="machine">
-      <div class="reels" aria-hidden="true">
-        @for (reel of reels; track reel.letter) {
-          <div class="reel-row">
-            <span class="initial">{{ reel.letter }}</span>
-            <span class="window">
-              <span class="strip" #strip>
-                @for (word of reel.strip; track $index) {
-                  <span class="word">{{ word.slice(1) }}</span>
-                }
-              </span>
-            </span>
-          </div>
-        }
-      </div>
+    <!-- A 70s hi-fi receiver: walnut cheeks, brushed faceplate, split-flap readout -->
+    <div class="receiver">
+      <div class="faceplate">
+        <div class="plate-head" aria-hidden="true">
+          <span class="brand">C.H.E.F.</span>
+          <span class="model">Backronym tuner<span class="model-no"> · Model 2022</span></span>
+          <span class="lamp" [class.on]="spinning"></span>
+        </div>
 
-      <div class="actions">
-        <button type="button" class="spin" (click)="spin()" [disabled]="spinning">
-          Spin
-        </button>
-        <button type="button" class="share" (click)="share()" [disabled]="spinning">
-          {{ shareLabel }}
-        </button>
+        <div class="readout" aria-hidden="true">
+          @for (reel of reels; track reel.letter) {
+            <div class="reel-row">
+              <span class="initial">{{ reel.letter }}</span>
+              <span class="window">
+                <span class="strip" #strip>
+                  @for (word of reel.strip; track $index) {
+                    <span class="word">
+                      @for (ch of tail(word); track $index) {
+                        <span class="flap">{{ ch }}</span>
+                      }
+                    </span>
+                  }
+                </span>
+              </span>
+            </div>
+          }
+        </div>
+
+        <div class="controls">
+          <button type="button" class="key spin" (click)="spin()" [disabled]="spinning">
+            <span>Spin</span>
+          </button>
+          <button type="button" class="key share" (click)="share()" [disabled]="spinning">
+            <span>{{ shareLabel }}</span>
+          </button>
+          <span class="screws" aria-hidden="true"></span>
+        </div>
       </div>
 
       <p class="sr-only" aria-live="polite">
@@ -86,81 +100,154 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
   styles: `
     :host {
       display: block;
-      max-width: 560px;
+      max-width: 600px;
       margin: 0 auto;
-      font-family: var(--font-display);
-      color: var(--chef-white);
-    }
-    /* Reels stay in the display face; everything around them is text. */
-    .eyebrow,
-    .spin,
-    .share {
-      font-family: var(--font-text);
-      font-weight: 800;
-      font-stretch: 110%;
+      color: var(--chef-ink);
     }
     .eyebrow {
-      margin: 0 0 1rem;
+      margin: 0 0 1.1rem;
+      font-family: var(--font-text);
       font-size: 0.8rem;
-      letter-spacing: 0.08em;
+      font-weight: 800;
+      font-stretch: 118%;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
       text-align: center;
-      letter-spacing: 0.18em;
       color: var(--chef-mustard);
     }
-    /* A jukebox panel: warm glass, chrome-ish rim, racing stripes on top */
-    .machine {
-      position: relative;
-      overflow: hidden;
-      padding: 1.6rem 1.4rem 1.3rem;
-      border-radius: var(--radius-lg);
+
+    /* Walnut cheeks either side of the faceplate */
+    .receiver {
+      padding: 0 16px;
+      border-radius: 10px;
       background:
-        radial-gradient(120% 90% at 50% 0%, rgba(255, 130, 0, 0.18), transparent 60%),
-        linear-gradient(180deg, #2a1830, var(--chef-ink));
-      border: 1px solid rgba(246, 234, 214, 0.16);
-      box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        repeating-linear-gradient(
+          92deg,
+          rgba(0, 0, 0, 0) 0 3px,
+          rgba(0, 0, 0, 0.12) 3px 4px,
+          rgba(255, 210, 160, 0.05) 4px 7px
+        ),
+        linear-gradient(180deg, #7a4526, #4e2a17 60%, #3a1f11);
+      box-shadow:
+        0 30px 50px -24px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 rgba(255, 220, 180, 0.25),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.35);
     }
-    .machine::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 9px;
-      background: var(--stripes);
+
+    /* Brushed aluminium */
+    .faceplate {
+      position: relative;
+      padding: 1rem 1.25rem 1.1rem;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0) 0 1px,
+          rgba(255, 255, 255, 0.35) 1px 2px,
+          rgba(0, 0, 0, 0.04) 2px 3px
+        ),
+        linear-gradient(180deg, #e9e4dc, #c9c2b7 55%, #b8b0a4);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.8),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+        0 0 0 1px rgba(0, 0, 0, 0.35);
     }
-    button {
-      font: inherit;
-      color: inherit;
-      cursor: pointer;
-    }
-    button:focus-visible {
-      outline: 2px solid var(--chef-orange);
-      outline-offset: 3px;
-    }
-    .reel-row {
-      --h: 1.3em;
+
+    .plate-head {
       display: flex;
       align-items: center;
-      gap: 0.14em;
-      padding: 0.12em 0;
+      gap: 0.7rem;
+      margin-bottom: 0.8rem;
+      font-family: var(--font-text);
+      text-transform: uppercase;
+      color: #3d3833;
+    }
+    .brand {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+    }
+    .model {
+      flex: 1;
+      font-size: 0.625rem;
+      font-weight: 700;
+      font-stretch: 125%;
+      letter-spacing: 0.2em;
+      opacity: 0.75;
+    }
+    @media (max-width: 480px) {
+      .model-no { display: none; }
+    }
+    /* Pilot lamp: glows while the reels turn */
+    .lamp {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffb35c, #a24a00);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+      opacity: 0.55;
+      transition: opacity 0.2s, box-shadow 0.2s;
+    }
+    .lamp.on {
+      opacity: 1;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4), 0 0 10px 2px rgba(255, 130, 0, 0.8);
+    }
+
+    /* Smoked-glass window with the split-flap rows */
+    .readout {
+      padding: 0.7rem 0.75rem;
+      border-radius: 6px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 40%),
+        #120d14;
+      box-shadow:
+        inset 0 3px 10px rgba(0, 0, 0, 0.8),
+        0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+    .reel-row {
+      --h: 1.1em;
+      display: flex;
+      align-items: center;
+      gap: 0.18em;
+      padding: 0.09em 0;
+      font-family: var(--font-display);
       font-size: 2.1rem;
+    }
+    /* The fixed letter: an orange flap */
+    .initial,
+    .flap {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      width: 0.9em;
+      height: var(--h);
+      border-radius: 3px;
+      font-size: 0.8em;
+      line-height: 1;
+      text-transform: uppercase;
+      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.5);
     }
     .initial {
       flex: none;
-      display: grid;
-      place-items: center;
-      width: var(--h);
-      height: var(--h);
-      border-radius: 0.3em;
-      background: var(--sunset);
+      background: linear-gradient(180deg, #ff9a2e 0 50%, var(--chef-orange) 50%);
       color: var(--chef-black);
-      line-height: 1;
+    }
+    .flap {
+      background: linear-gradient(180deg, #2c2430 0 50%, #241d28 50%);
+      color: var(--chef-cream);
+    }
+    /* The split across the middle of every flap */
+    .initial::after,
+    .flap::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.6);
     }
     .window {
       flex: 1;
-      padding-left: 0.2em;
-      color: var(--chef-cream);
       min-width: 0;
       height: var(--h);
       overflow: hidden;
@@ -171,53 +258,78 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
     }
     .word {
       flex: none;
+      display: flex;
+      gap: 2px;
       height: var(--h);
-      line-height: var(--h);
       white-space: nowrap;
     }
-    .actions {
+
+    /* Piano-key buttons */
+    .controls {
       display: flex;
-      gap: 0.75rem;
-      margin-top: 1.1rem;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 1rem;
     }
-    .spin,
-    .share {
+    .key {
+      position: relative;
       min-height: 46px;
-      padding: 0.7rem 1.4rem;
-      border: 2px solid rgba(246, 234, 214, 0.45);
-      border-radius: var(--radius-pill);
-      font-size: 1rem;
-      transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.25s, transform 0.2s;
+      padding: 0 1.4rem;
+      border: none;
+      border-radius: 4px 4px 7px 7px;
+      font-family: var(--font-text);
+      font-size: 0.8125rem;
+      font-weight: 800;
+      font-stretch: 120%;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      background: linear-gradient(180deg, #fbf6ee, #e2d9cc);
+      color: #2d2823;
+      box-shadow:
+        0 5px 0 #8f867a,
+        0 7px 10px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 #fff;
+      transition: transform 0.08s, box-shadow 0.08s;
     }
-    .spin {
+    .key.spin {
       flex: 1;
-      background: var(--chef-orange);
-      border-color: var(--chef-orange);
+      background: linear-gradient(180deg, #ff9a2e, var(--chef-orange));
       color: var(--chef-black);
+      box-shadow:
+        0 5px 0 #a24a00,
+        0 7px 10px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
     }
-    .spin:hover:not(:disabled) {
-      box-shadow: var(--glow-orange);
-      transform: translateY(-1px);
+    .key:active:not(:disabled),
+    .key:disabled {
+      transform: translateY(4px);
+      box-shadow:
+        0 1px 0 #8f867a,
+        0 2px 4px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 #fff;
     }
-    .share {
-      background: transparent;
-      min-width: 7.5em;
+    .key.spin:active:not(:disabled),
+    .key.spin:disabled {
+      box-shadow:
+        0 1px 0 #a24a00,
+        0 2px 4px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
     }
-    .share {
-      color: var(--chef-cream);
-    }
-    .share:hover:not(:disabled) {
-      background: var(--chef-cream);
-      border-color: var(--chef-cream);
-      color: var(--chef-black);
-    }
-    .spin:active:not(:disabled),
-    .share:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-    button:disabled {
+    .key:disabled {
       cursor: default;
-      opacity: 0.55;
+    }
+    .key:focus-visible {
+      outline: 3px solid var(--chef-ink);
+      outline-offset: 3px;
+    }
+    /* Two screw heads at the corner of the plate */
+    .screws {
+      width: 34px;
+      height: 12px;
+      background:
+        radial-gradient(circle at 6px 6px, #8a847b 0 3px, #5b564f 3.5px, transparent 4.5px),
+        radial-gradient(circle at 28px 6px, #8a847b 0 3px, #5b564f 3.5px, transparent 4.5px);
     }
     .sr-only {
       position: absolute;
@@ -228,11 +340,26 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       white-space: nowrap;
     }
     @media (max-width: 576px) {
-      .machine {
-        padding: 1.3rem 1rem 1rem;
+      .receiver {
+        padding: 0 10px;
+      }
+      .faceplate {
+        padding: 0.85rem 0.8rem 0.95rem;
+      }
+      .model {
+        letter-spacing: 0.12em;
+      }
+      .readout {
+        padding: 0.55rem 0.5rem;
       }
       .reel-row {
         font-size: 1.45rem;
+      }
+      .word {
+        gap: 1px;
+      }
+      .screws {
+        display: none;
       }
     }
   `,
@@ -251,6 +378,11 @@ export class BackronymMachineComponent {
   /** Phones get the share sheet; elsewhere this copies the line. */
   private readonly defaultShareLabel = typeof navigator !== 'undefined' && 'share' in navigator ? 'Share' : 'Copy';
   shareLabel = this.defaultShareLabel;
+
+  /** A word's letters after the first, one per flap. */
+  tail(word: string): string[] {
+    return [...word.slice(1)];
+  }
 
   get phrase() {
     return this.reels.map((r) => r.word).join(' ');

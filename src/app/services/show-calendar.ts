@@ -10,10 +10,16 @@ function localDate(iso: string): Date {
   return new Date(y, m - 1, d);
 }
 
-/** Marquee-style date parts: { day: 'FRI', month: 'JAN', date: 8 }. */
+/** Poster-style date parts: { day: 'FRI', month: 'JAN', date: 8, dd: '08', year: 2027 }. */
 export function marqueeDate(iso: string) {
   const d = localDate(iso);
-  return { day: DAYS[d.getDay()], month: MONTHS[d.getMonth()], date: d.getDate() };
+  return {
+    day: DAYS[d.getDay()],
+    month: MONTHS[d.getMonth()],
+    date: d.getDate(),
+    dd: String(d.getDate()).padStart(2, '0'),
+    year: d.getFullYear(),
+  };
 }
 
 /** "Tonight", "Tomorrow", "In 20 days". */

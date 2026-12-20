@@ -39,6 +39,16 @@ export class HeroSectionComponent implements AfterViewInit, OnDestroy {
     inject(ShowsService).shows$.pipe(map((shows) => shows.find((s) => !isPastShow(s)) ?? null))
   );
 
+  readonly marqueeDate = marqueeDate;
+
+  /** Bars of the stub's barcode: the logo's level meters, frozen. */
+  readonly barHeights = [38, 62, 100, 74, 46, 88, 30, 66, 100, 52, 80, 40];
+
+  /** Ticket number from the show date: Jan 8 → "0108". */
+  serial(iso: string): string {
+    return iso.slice(5, 10).replace('-', '');
+  }
+
   /** "FRI JAN 8" */
   dateLabel(iso: string): string {
     const d = marqueeDate(iso);

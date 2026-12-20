@@ -5,54 +5,58 @@
 
   <div class="color-block block-ink">
     <div class="shows">
-      <ol class="show-list">
-        @for (show of shows$ | async; track show.id) {
-          <li class="show-item">
-            <time class="show-date" [attr.datetime]="show.date">
-              <span class="dow">{{ marqueeDate(show.date).day }}</span>
-              <span class="md">{{ marqueeDate(show.date).month }} {{ marqueeDate(show.date).date }}</span>
-            </time>
-            <div class="show-info">
-              <div class="show-name">{{ show.name }}</div>
-              <div class="show-meta">
-                <span class="when">{{ countdown(show.date) }}</span>
+      <!-- A gig handbill taped to the wall -->
+      <div class="handbill">
+        <span class="tape left" aria-hidden="true"></span>
+        <span class="tape right" aria-hidden="true"></span>
+        <p class="bill-head">
+          <span>C.H.E.F.</span>
+          <span class="bill-sub">Live in Chicago</span>
+        </p>
+        <ol class="show-list">
+          @for (show of shows$ | async; track show.id) {
+            <li class="show-item">
+              <time class="show-date" [attr.datetime]="show.date">
+                <span class="mon">{{ marqueeDate(show.date).month }}</span>
+                <span class="dd">{{ marqueeDate(show.date).dd }}</span>
+              </time>
+              <div class="show-info">
+                <div class="show-day">{{ marqueeDate(show.date).day }} · {{ countdown(show.date) }}</div>
+                <div class="show-name">{{ show.name }}</div>
                 @if (address(show); as addr) {
-                  <span class="addr">{{ addr }}</span>
+                  <div class="addr">{{ addr }}</div>
                 }
               </div>
-            </div>
-            <div class="show-actions">
-              @if (show.atDoor) {
-                <span class="door-note">Tickets at the door</span>
-              } @else if (hasTickets(show)) {
-                <a class="chef-btn" [href]="normalizeUrl(show.ticketUrl)" target="_blank" rel="noopener">Tickets</a>
-              } @else {
-                <span class="chef-btn is-disabled" aria-disabled="true">Tickets soon</span>
-              }
-              <button
-                type="button"
-                class="chef-btn ghost cal"
-                (click)="addToCalendar(show)"
-                [attr.aria-label]="'Add ' + show.name + ' to calendar'"
-                title="Add to calendar"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-                  <rect x="3.5" y="5" width="17" height="15.5" rx="1.5" />
-                  <path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5" />
-                </svg>
-              </button>
-              @if (isAdmin$ | async) {
-                <button class="admin-btn admin-only" (click)="openEditShow(show)" title="Edit show (admin only)">Edit</button>
-                <button class="admin-btn admin-only delete" (click)="deleteShow(show)" title="Delete show (admin only)">
-                  Delete
+              <div class="show-actions">
+                @if (show.atDoor) {
+                  <span class="stamp quiet">At the door</span>
+                } @else if (hasTickets(show)) {
+                  <a class="stamp" [href]="normalizeUrl(show.ticketUrl)" target="_blank" rel="noopener">Tickets</a>
+                } @else {
+                  <span class="stamp quiet">Tickets soon</span>
+                }
+                <button
+                  type="button"
+                  class="cal"
+                  (click)="addToCalendar(show)"
+                  [attr.aria-label]="'Add ' + show.name + ' to calendar'"
+                >
+                  + Calendar
                 </button>
-              }
-            </div>
-          </li>
-        } @empty {
-          <li class="no-shows">No upcoming shows right now. Check back soon.</li>
-        }
-      </ol>
+                @if (isAdmin$ | async) {
+                  <button class="admin-btn admin-only" (click)="openEditShow(show)" title="Edit show (admin only)">Edit</button>
+                  <button class="admin-btn admin-only delete" (click)="deleteShow(show)" title="Delete show (admin only)">
+                    Delete
+                  </button>
+                }
+              </div>
+            </li>
+          } @empty {
+            <li class="no-shows">New dates coming soon.</li>
+          }
+        </ol>
+        <a routerLink="/past-shows" class="past-shows-link">Every past show &rarr;</a>
+      </div>
 
       <!-- ADMIN PANEL: only rendered for admins -->
       @if (isAdmin$ | async) {
@@ -95,7 +99,6 @@
         </div>
       }
 
-      <a routerLink="/past-shows" class="past-shows-link">Past shows &rarr;</a>
     </div>
   </div>
 </section>

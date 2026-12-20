@@ -24,44 +24,48 @@
       <span>{{ player.isOn() ? player.current()?.title : 'Press play' }}</span>
     </button>
 
-    <!-- Next show, as a ticket with marquee bulbs. Same height while loading so nothing jumps. -->
-    <div class="ticket">
-    <div class="marquee" [class.loading]="next() === undefined" aria-live="polite">
-      <span class="bulbs top" aria-hidden="true"></span>
-      @if (next(); as show) {
-        <p class="kicker">Next show</p>
-        <p class="headline">
-          <span class="date">{{ dateLabel(show.date) }}</span>
-          <span class="sep" aria-hidden="true">·</span>
-          <span class="venue">{{ show.name }}</span>
-          <span class="sep" aria-hidden="true">·</span>
-          <span class="when">{{ countdown(show.date) }}</span>
-        </p>
-        <div class="actions">
-          @if (hasTickets(show)) {
-            <a class="chef-btn" [href]="ticketHref(show)" target="_blank" rel="noopener">Tickets</a>
-          } @else if (show.atDoor) {
-            <span class="door">Tickets at the door</span>
+    <!-- Next show, as a printed concert ticket with a tear-off stub.
+         Same size while loading so nothing jumps. -->
+    <div class="ticket" [class.loading]="next() === undefined" aria-live="polite">
+      <div class="ticket-main">
+        @if (next(); as show) {
+          <p class="admit"><span>Admit one</span><span>Next show</span></p>
+          <p class="presents">C.H.E.F. live at</p>
+          <p class="venue">{{ show.name }}</p>
+          <p class="when">
+            <span>{{ marqueeDate(show.date).day }}</span>
+            <span class="dot" aria-hidden="true"></span>
+            <span>{{ marqueeDate(show.date).month }} {{ marqueeDate(show.date).date }}</span>
+            <span class="dot" aria-hidden="true"></span>
+            <span>{{ marqueeDate(show.date).year }}</span>
+            <em>{{ countdown(show.date) }}</em>
+          </p>
+          <div class="actions">
+            @if (hasTickets(show)) {
+              <a class="tix" [href]="ticketHref(show)" target="_blank" rel="noopener">Get tickets</a>
+            } @else if (show.atDoor) {
+              <span class="door">Tickets at the door</span>
+            }
+            <button type="button" class="cal" (click)="addToCalendar(show)">+ Add to calendar</button>
+          </div>
+        } @else if (next() === null) {
+          <p class="admit"><span>Admit one</span><span>Next show</span></p>
+          <p class="presents">C.H.E.F. live at</p>
+          <p class="venue">To be announced</p>
+          <div class="actions">
+            <a class="tix" [href]="instagramUrl" target="_blank" rel="noopener">Follow &#64;bandcalledchef</a>
+          </div>
+        }
+      </div>
+      <!-- Stub: a serial number from the date and a "barcode" of the logo's meter bars -->
+      <div class="ticket-stub" aria-hidden="true">
+        <span class="serial">No. {{ next() ? serial(next()!.date) : '0000' }}</span>
+        <span class="bars">
+          @for (h of barHeights; track $index) {
+            <i [style.height.%]="h"></i>
           }
-          <button type="button" class="chef-btn ghost" (click)="addToCalendar(show)">
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-              <rect x="3.5" y="5" width="17" height="15.5" rx="1.5" />
-              <path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5" />
-            </svg>
-            Add to calendar
-          </button>
-        </div>
-      } @else if (next() === null) {
-        <p class="kicker">Next show</p>
-        <p class="headline"><span class="venue">Being booked now</span></p>
-        <div class="actions">
-          <a class="chef-btn ghost" [href]="instagramUrl" target="_blank" rel="noopener">
-            Follow &#64;bandcalledchef for dates
-          </a>
-        </div>
-      }
-      <span class="bulbs bottom" aria-hidden="true"></span>
-    </div>
+        </span>
+      </div>
     </div>
   </div>
 </section>
