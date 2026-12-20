@@ -81,28 +81,21 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
           }
         </div>
 
-        <!-- The pull handle: tap it or drag the knob down to change the board. -->
-        <div class="lever" [class.dragging]="dragging" [style.--pull]="pull">
-          <button
-            type="button"
-            class="knob-hit"
-            aria-label="Change what C.H.E.F. stands for"
-            [disabled]="spinning"
-            (pointerdown)="grab($event)"
-            (pointermove)="drag($event)"
-            (pointerup)="release($event)"
-            (pointercancel)="cancelDrag()"
-            (click)="keyPull($event)"
-          >
-            <span class="track" aria-hidden="true"></span>
-            <span class="knob" aria-hidden="true"></span>
-          </button>
-          <span class="pull-label" aria-hidden="true">
-            @for (ch of pullLetters; track $index) {
-              <span class="ch">{{ ch }}</span>
-            }
-          </span>
-        </div>
+        <!-- A note tacked to the felt: tap it to change the board. -->
+        <button
+          type="button"
+          class="note"
+          [class.turning]="spinning"
+          aria-label="Change what C.H.E.F. stands for"
+          [disabled]="spinning"
+          (click)="spin()"
+        >
+          <span class="tack" aria-hidden="true"></span>
+          <svg class="refresh" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" />
+            <path d="M18.2 3.2v3.9h-3.9" />
+          </svg>
+        </button>
         </div>
 
         <p class="board-foot" aria-hidden="true">Served all day · No substitutions</p>
@@ -251,7 +244,7 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       white-space: nowrap;
     }
 
-    /* The words plus the pull handle beside them */
+    /* The words plus the note pinned beside them */
     .menu {
       display: flex;
       align-items: stretch;
@@ -260,98 +253,81 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
     }
     .menu .rows {
       margin: 0;
-      width: min(100% - 3.5rem, 9em);
+      width: min(100% - 3.6rem, 9em);
     }
 
-    /* Pull handle: a chrome slot with an orange ball you pull down */
-    .lever {
-      --travel: 3.2rem;
-      flex: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.35rem;
-      padding-top: 0.2rem;
-    }
-    .knob-hit {
+    /* Paper note pinned to the felt, a little crooked */
+    .note {
+      --size: 3.6rem;
       position: relative;
-      flex: 1;
-      width: 2.75rem;
-      min-height: calc(var(--travel) + 2.5rem);
+      flex: none;
+      align-self: center;
+      display: grid;
+      place-items: center;
+      width: var(--size);
+      height: var(--size);
       padding: 0;
       border: 0;
-      background: none;
-      cursor: grab;
-      touch-action: none;
+      border-radius: 1px 2px 3px 1px;
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 40%),
+        linear-gradient(180deg, #fbf3e3, var(--chef-cream) 70%, #e9d9bd);
+      color: var(--chef-ink);
+      box-shadow:
+        2px 6px 10px -2px rgba(0, 0, 0, 0.75),
+        inset 0 -6px 8px -6px rgba(120, 80, 30, 0.35);
+      rotate: 4deg;
+      cursor: pointer;
+      transition: rotate 0.25s ease, translate 0.25s ease;
       -webkit-tap-highlight-color: transparent;
     }
-    .knob-hit:disabled {
+    .note:hover:not(:disabled) {
+      rotate: -2deg;
+      translate: 0 -2px;
+    }
+    .note:active:not(:disabled) {
+      translate: 0 1px;
+    }
+    .note:disabled {
       cursor: default;
     }
-    .knob-hit:focus-visible {
+    .note:focus-visible {
       outline: 2px solid var(--chef-mustard);
-      outline-offset: 3px;
-      border-radius: 999px;
+      outline-offset: 4px;
     }
-    .track {
+    /* Push pin */
+    .tack {
       position: absolute;
+      top: -0.35rem;
       left: 50%;
-      top: 1rem;
-      bottom: 0.4rem;
-      width: 7px;
-      translate: -50% 0;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #6d6a70, #e8e4dc 45%, #8d8990 70%, #4a474d);
-      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.7);
-    }
-    /* Base the rod is bolted into */
-    .track::after {
-      content: '';
-      position: absolute;
-      left: 50%;
-      bottom: -0.35rem;
-      width: 1.3rem;
-      height: 0.55rem;
-      translate: -50% 0;
-      border-radius: 3px;
-      background: linear-gradient(180deg, #a9a5ac, #4a474d);
-      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.7);
-    }
-    .knob {
-      position: absolute;
-      left: 50%;
-      top: 0;
-      width: 2.1rem;
-      height: 2.1rem;
-      margin-left: -1.05rem;
+      width: 0.8rem;
+      height: 0.8rem;
+      margin-left: -0.4rem;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #ffd2a0 0 8%, var(--chef-orange) 30%, #b04f00 85%);
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.75), inset 0 -3px 4px rgba(0, 0, 0, 0.3);
-      transform: translateY(calc(var(--pull, 0) * var(--travel)));
-      /* Springs back with a little overshoot */
-      transition: transform 0.55s cubic-bezier(0.3, 1.6, 0.5, 1);
+      background: radial-gradient(circle at 35% 30%, #ffb59f 0 12%, var(--chef-tomato) 45%, #8f2414 95%);
+      box-shadow: 1px 3px 3px rgba(0, 0, 0, 0.6);
     }
-    .lever.dragging .knob {
-      transition: none;
+    .refresh {
+      width: 58%;
+      height: 58%;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
-    .knob-hit:not(:disabled):hover .knob {
-      transform: translateY(calc(max(var(--pull, 0), 0.08) * var(--travel)));
+    .note.turning .refresh {
+      animation: turn 0.9s cubic-bezier(0.5, 0, 0.3, 1) infinite;
     }
-    .knob-hit:disabled .knob {
-      filter: saturate(0.7);
+    @keyframes turn {
+      to {
+        rotate: 360deg;
+      }
     }
-    .pull-label {
-      display: flex;
-      gap: 0.04em;
-      font-family: var(--font-text);
-      font-weight: 700;
-      font-stretch: 85%;
-      font-size: 0.75rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-    .pull-label .ch {
-      color: var(--chef-mustard);
+    @media (prefers-reduced-motion: reduce) {
+      .note.turning .refresh {
+        animation: none;
+      }
     }
 
     .sr-only {
@@ -382,16 +358,8 @@ const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
       .menu {
         gap: 0.35rem;
       }
-      .lever {
-        --travel: 2.6rem;
-      }
-      .knob-hit {
-        width: 2.4rem;
-      }
-      .knob {
-        width: 1.8rem;
-        height: 1.8rem;
-        margin-left: -0.9rem;
+      .note {
+        --size: 2.9rem;
       }
     }
   `,
@@ -407,65 +375,6 @@ export class BackronymMachineComponent {
     strip: [word],
   }));
   spinning = false;
-
-  /** How far down the handle is pulled, 0 (up) to 1 (all the way down). */
-  pull = 0;
-  dragging = false;
-  private grabY: number | null = null;
-  private moved = false;
-  readonly pullLetters = [...'Pull'];
-
-  /** Pixels the knob can travel, read from the page so it matches the CSS. */
-  private travelPx(el: HTMLElement) {
-    return parseFloat(getComputedStyle(el.closest('.lever')!).getPropertyValue('--travel')) * 16 || 50;
-  }
-
-  grab(e: PointerEvent) {
-    if (this.spinning) return;
-    this.grabY = e.clientY;
-    this.moved = false;
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-  }
-
-  drag(e: PointerEvent) {
-    if (this.grabY === null) return;
-    const dy = e.clientY - this.grabY;
-    if (Math.abs(dy) > 4) this.moved = true;
-    if (!this.moved) return;
-    this.dragging = true;
-    this.pull = Math.min(1, Math.max(0, dy / this.travelPx(e.currentTarget as HTMLElement)));
-  }
-
-  release(_e: PointerEvent) {
-    if (this.grabY === null) return;
-    const pulledEnough = !this.moved || this.pull > 0.45;
-    this.grabY = null;
-    this.dragging = false;
-    if (pulledEnough) this.yank();
-    else this.pull = 0;
-  }
-
-  cancelDrag() {
-    this.grabY = null;
-    this.dragging = false;
-    this.pull = 0;
-  }
-
-  /** Enter or Space on the handle. Pointer taps are handled in release(). */
-  keyPull(e: MouseEvent) {
-    if (e.detail === 0) this.yank();
-  }
-
-  /** Snap the handle down, let it spring back, and change the board. */
-  private yank() {
-    if (this.spinning) return;
-    this.pull = 1;
-    setTimeout(() => {
-      this.pull = 0;
-      this.cdr.detectChanges();
-    }, 140);
-    this.spin();
-  }
 
   /** The board's heading, one plastic letter at a time (spaces kept). */
   readonly headLetters = [...'Today’s specials'];
