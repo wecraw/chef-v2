@@ -12,9 +12,9 @@ export interface BandMember {
 
 /** The line-up, left to right. Photos live in assets/images/members/. */
 export const BAND_MEMBERS: BandMember[] = [
-  { name: 'Mike', instagram: 'deats.beats', photo: 'assets/images/members/mike.webp', hat: { style: 'slouch', tilt: -11, shift: -4 } },
+  { name: 'Mike', instagram: 'deats.beats', photo: 'assets/images/members/mike.webp', hat: { style: 'slouch', tilt: -11, shift: -4, drop: 6 } },
   { name: 'Shanny', instagram: 'ericshannyhanny', photo: 'assets/images/members/shanny.webp', hat: { style: 'pleated', tilt: 8, shift: 6, drop: 12 } },
-  { name: 'Trev', instagram: 'tecvor32', photo: 'assets/images/members/trev.webp', hat: { style: 'mushroom', tilt: -5, shift: -2 } },
+  { name: 'Trev', instagram: 'tecvor32', photo: 'assets/images/members/trev.webp', hat: { style: 'mushroom', tilt: -5, shift: -2, drop: 6 } },
   { name: 'Geo', instagram: '_geo_smith_', photo: 'assets/images/members/geo.webp', hat: { style: 'tall-band', tilt: 14, shift: 8 } },
 ];
 
