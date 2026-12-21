@@ -48,9 +48,6 @@ const BAND_INSTAGRAM = 'bandcalledchef';
               />
             </span>
             <span class="name">{{ m.name }}</span>
-            @if (m.instagram) {
-              <span class="handle">&#64;{{ m.instagram }}</span>
-            }
           </a>
         </li>
       }
@@ -115,10 +112,6 @@ const BAND_INSTAGRAM = 'bandcalledchef';
       font-family: var(--font-display);
       font-size: var(--step-0);
       line-height: 1.15;
-    }
-    .handle {
-      font-size: var(--step--1);
-      opacity: 0.7;
     }
     /* Tip of the hat on hover. */
     .cook:hover .toque,
