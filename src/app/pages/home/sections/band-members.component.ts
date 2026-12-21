@@ -62,11 +62,11 @@ const BAND_INSTAGRAM = 'bandcalledchef';
       list-style: none;
       margin: 0 auto;
       padding: 0;
-      max-width: 420px;
+      width: fit-content;
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      justify-items: center;
-      gap: 2.25rem 2rem;
+      grid-template-columns: repeat(2, max-content);
+      justify-content: center;
+      gap: 0.75rem 1.5rem;
     }
     .cook {
       display: flex;
@@ -83,8 +83,8 @@ const BAND_INSTAGRAM = 'bandcalledchef';
       display: block;
       width: 112px;
       aspect-ratio: 1;
-      margin-top: 104px; /* headroom for the hat */
-      margin-bottom: 0.4rem;
+      margin-top: 90px; /* headroom for the hat */
+      margin-bottom: 0.2rem;
     }
     .photo {
       display: block;
@@ -137,15 +137,14 @@ const BAND_INSTAGRAM = 'bandcalledchef';
     }
     @media (max-width: 768px) {
       .crew {
-        gap: 1.75rem 1rem;
-        max-width: 320px;
+        gap: 0.5rem 0.75rem;
       }
       .cook {
         width: 108px;
       }
       .portrait {
         width: 88px;
-        margin-top: 80px;
+        margin-top: 68px;
       }
       .toque {
         width: 60px;
