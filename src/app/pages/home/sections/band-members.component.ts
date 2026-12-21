@@ -62,10 +62,10 @@ const BAND_INSTAGRAM = 'bandcalledchef';
       list-style: none;
       margin: 0 auto;
       padding: 0;
-      max-width: 880px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
+      max-width: 420px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      justify-items: center;
       gap: 2.25rem 2rem;
     }
     .cook {
@@ -138,6 +138,7 @@ const BAND_INSTAGRAM = 'bandcalledchef';
     @media (max-width: 768px) {
       .crew {
         gap: 1.75rem 1rem;
+        max-width: 320px;
       }
       .cook {
         width: 108px;
