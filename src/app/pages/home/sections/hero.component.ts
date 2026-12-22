@@ -4,9 +4,9 @@ import { map } from 'rxjs';
 import { ChefLogoComponent } from '../../../music/chef-logo.component';
 import { PlayerService } from '../../../music/player.service';
 import { FEATURED_TRACK_ID, TRACKS } from '../../../music/tracks';
-import { downloadShowIcs, longDate } from '../../../services/show-calendar';
+import { longDate } from '../../../services/show-dates';
 import { Show, ShowsService, isPastShow } from '../../../services/shows.service';
-import { venueAddress } from '../../../services/venues';
+import { shortAddress, venueAddress, venueLabel } from '../../../services/venues';
 import { WeatherComponent } from '../../../weather/weather.component';
 
 export const INSTAGRAM_URL = 'https://instagram.com/bandcalledchef';
@@ -41,6 +41,7 @@ export class HeroSectionComponent implements AfterViewInit, OnDestroy {
   );
 
   readonly longDate = longDate;
+  readonly venueLabel = venueLabel;
 
   /**
    * Feed the music's energy and kick into CSS variables so the sunburst
@@ -76,18 +77,8 @@ export class HeroSectionComponent implements AfterViewInit, OnDestroy {
     return /^https?:\/\//i.test(url) ? url : `https://${url}`;
   }
 
-  /** Venue name with a typographic apostrophe: "Martyrs’". */
-  venue(show: Show): string {
-    return show.name.replace(/'/g, '’');
-  }
-
   /** Street and city, without the state and zip. '' when unknown. */
   address(show: Show): string {
-    const full = show.address?.trim() || venueAddress(show.name, this.shows() ?? []);
-    return full.replace(/,\s*[A-Z]{2}(\s+\d{5}(-\d{4})?)?$/, '');
-  }
-
-  addToCalendar(show: Show) {
-    downloadShowIcs(show, this.shows() ?? [show]);
+    return shortAddress(show.address?.trim() || venueAddress(show.name, this.shows() ?? []));
   }
 }

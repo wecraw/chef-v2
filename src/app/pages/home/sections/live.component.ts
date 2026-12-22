@@ -5,9 +5,9 @@ import { RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { AuthService } from '../../../services/auth.service';
-import { countdown, downloadShowIcs, marqueeDate } from '../../../services/show-calendar';
+import { longDate } from '../../../services/show-dates';
 import { Show, ShowsService, formatShowDate, isPastShow } from '../../../services/shows.service';
-import { venueAddress } from '../../../services/venues';
+import { shortAddress, venueAddress, venueLabel } from '../../../services/venues';
 
 /** Upcoming shows, plus the admin-only show editor. */
 @Component({
@@ -33,25 +33,17 @@ export class LiveSectionComponent {
   /** Every show, past and upcoming; used to reuse venue addresses. */
   private readonly allShows = toSignal(this.showsService.shows$, { initialValue: [] as Show[] });
 
-  readonly marqueeDate = marqueeDate;
-  readonly countdown = countdown;
+  readonly longDate = longDate;
+  readonly shortAddress = shortAddress;
+  readonly venueLabel = venueLabel;
   readonly formatShowDate = formatShowDate;
 
   address(show: Show): string {
     return show.address?.trim() || venueAddress(show.name, this.allShows());
   }
 
-  /** Address as written in the book: "3855 N Lincoln Ave, Chicago, IL", no ZIP. */
-  shortAddress(show: Show): string {
-    return this.address(show).replace(/\s+\d{5}(-\d{4})?$/, '');
-  }
-
   hasTickets(show: Show): boolean {
     return !show.atDoor && show.ticketsAvailable && !!show.ticketUrl?.trim();
-  }
-
-  addToCalendar(show: Show) {
-    downloadShowIcs(show, this.allShows());
   }
 
   // --- Show editor (admins only) ---

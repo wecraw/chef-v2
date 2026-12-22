@@ -5,66 +5,47 @@
 
   <div class="color-block block-ink">
     <div class="shows">
-      <!-- Upcoming shows, written into the restaurant's reservation book:
-           printed headings and rules, each booking in pen, spare lines below. -->
-      <div class="book">
-        <span class="ribbon" aria-hidden="true"></span>
-        <header class="book-head">
-          <p class="book-title">Reservations</p>
-          <p class="book-meta">C.H.E.F. · Chicago, IL</p>
-        </header>
-        <div class="cols" aria-hidden="true">
-          <span>Date</span>
-          <span>Party at</span>
-        </div>
-        <ol class="show-list">
-          @for (show of shows$ | async; track show.id) {
-            <li class="show-item">
-              <time class="show-date" [attr.datetime]="show.date">
-                <span>{{ marqueeDate(show.date).day }}</span>
-                <span>{{ marqueeDate(show.date).month }} {{ marqueeDate(show.date).date }}</span>
-              </time>
-              <div class="show-info">
-                <p class="show-name">{{ show.name }}</p>
-                <p class="show-desc">
-                  @if (shortAddress(show); as addr) {
-                    <span>{{ addr }}</span>
-                  }
-                  <span class="soon">{{ countdown(show.date) }}</span>
-                </p>
-              </div>
-              <div class="show-actions">
-                @if (show.atDoor) {
-                  <span class="quiet">Pay at the door</span>
-                } @else if (hasTickets(show)) {
-                  <a class="tix" [href]="normalizeUrl(show.ticketUrl)" target="_blank" rel="noopener">Tickets &rarr;</a>
-                } @else {
-                  <span class="quiet">Tickets soon</span>
-                }
-                <button
-                  type="button"
-                  class="cal"
-                  (click)="addToCalendar(show)"
-                  [attr.aria-label]="'Add ' + show.name + ' to calendar'"
+      <ol class="show-list">
+        @for (show of shows$ | async; track show.id) {
+          <li class="show-item">
+            <div class="show-info">
+              <time [attr.datetime]="show.date">{{ longDate(show.date) }}</time>
+              <h3>{{ venueLabel(show.name) }}</h3>
+              @if (address(show); as addr) {
+                <p>{{ shortAddress(addr) }}</p>
+              }
+            </div>
+            <div class="show-actions">
+              @if (hasTickets(show)) {
+                <a
+                  class="chef-btn"
+                  [href]="normalizeUrl(show.ticketUrl)"
+                  target="_blank"
+                  rel="noopener"
+                  [attr.aria-label]="'Get tickets for ' + show.name"
+                  >Get tickets</a
                 >
-                  + Calendar
-                </button>
-                @if (isAdmin$ | async) {
+              } @else {
+                <p>{{ show.atDoor ? 'Tickets at the door' : 'Tickets soon' }}</p>
+              }
+              @if (isAdmin$ | async) {
+                <div class="admin-actions">
                   <button class="admin-btn admin-only" (click)="openEditShow(show)" title="Edit show (admin only)">Edit</button>
                   <button class="admin-btn admin-only delete" (click)="deleteShow(show)" title="Delete show (admin only)">
                     Delete
                   </button>
-                }
-              </div>
-            </li>
-          } @empty {
-            <li class="no-shows">No bookings yet. New dates coming soon.</li>
-          }
-        </ol>
-        <!-- The rest of the page, still open -->
-        <div class="spare" aria-hidden="true"></div>
-        <a routerLink="/past-shows" class="past-shows-link">Past shows &rarr;</a>
-      </div>
+                </div>
+              }
+            </div>
+          </li>
+        } @empty {
+          <li class="no-shows">
+            <h3>New dates soon</h3>
+            <p>We post shows on Instagram as they’re booked.</p>
+          </li>
+        }
+      </ol>
+      <a routerLink="/past-shows" class="past-shows-link">Past shows</a>
 
       <!-- ADMIN PANEL: only rendered for admins -->
       @if (isAdmin$ | async) {

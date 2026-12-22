@@ -40,3 +40,13 @@ export function venueAddress(name: string, otherShows: Show[] = []): string {
     .find((s) => s.address?.trim() && venueKey(s.name) === key);
   return entered?.address?.trim() || BY_KEY.get(key) || '';
 }
+
+/** Venue name with typographic apostrophes, for display: "Martyrs’". */
+export function venueLabel(name: string): string {
+  return (name || '').replace(/'/g, '’');
+}
+
+/** Street and city, without the state and zip: "3855 N Lincoln Ave, Chicago". */
+export function shortAddress(address: string): string {
+  return address.replace(/,\s*[A-Z]{2}(\s+\d{5}(-\d{4})?)?$/, '');
+}

@@ -41,7 +41,7 @@
     <div class="stripe orange">
       <div class="row venue-row">
         @if (next(); as show) {
-          <p class="big">{{ venue(show) }}</p>
+          <p class="big">{{ venueLabel(show.name) }}</p>
           @if (address(show); as addr) {
             <p>{{ addr }}</p>
           }
@@ -57,7 +57,6 @@
             } @else {
               <p class="big">{{ show.atDoor ? 'Tickets at the door' : 'Tickets soon' }}</p>
             }
-            <button type="button" class="cal" (click)="addToCalendar(show)">Add to calendar</button>
           } @else if (next() === null) {
             <a class="big" [href]="instagramUrl" target="_blank" rel="noopener">Follow on Instagram</a>
           }
