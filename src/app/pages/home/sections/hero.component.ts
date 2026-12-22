@@ -4,7 +4,7 @@ import { map } from 'rxjs';
 import { ChefLogoComponent } from '../../../music/chef-logo.component';
 import { PlayerService } from '../../../music/player.service';
 import { FEATURED_TRACK_ID, TRACKS } from '../../../music/tracks';
-import { countdown, downloadShowIcs, longDate } from '../../../services/show-calendar';
+import { downloadShowIcs, longDate } from '../../../services/show-calendar';
 import { Show, ShowsService, isPastShow } from '../../../services/shows.service';
 import { venueAddress } from '../../../services/venues';
 import { WeatherComponent } from '../../../weather/weather.component';
@@ -13,7 +13,7 @@ export const INSTAGRAM_URL = 'https://instagram.com/bandcalledchef';
 
 /**
  * First screen: the logo and the play button, with Chicago weather in the
- * corner and the next show in a poster strip along the bottom.
+ * corner and the next show on the racing stripes along the bottom.
  */
 @Component({
   selector: 'app-hero-section',
@@ -41,7 +41,6 @@ export class HeroSectionComponent implements AfterViewInit, OnDestroy {
   );
 
   readonly longDate = longDate;
-  readonly countdown = countdown;
 
   /**
    * Feed the music's energy and kick into CSS variables so the sunburst

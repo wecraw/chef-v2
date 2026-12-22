@@ -25,40 +25,44 @@
     </button>
   </div>
 
-  <!-- Next show: the printed strip along the foot of a gig poster. Keeps its
-       height while loading so nothing jumps. -->
-  <div class="next-show" aria-live="polite">
-    <div class="next-show-inner" [class.empty]="next() === null">
+  <!-- Next show: the three racing stripes (date, venue, tickets), bending down
+       together at the right edge. Each stripe sits inside the one before it so
+       the curves nest. Empty stripes hold the space while loading. -->
+  <div class="next-show stripe tomato" aria-live="polite">
+    <div class="row">
       @if (next(); as show) {
-        <div class="billing">
-          <h2>
-            <time [attr.datetime]="show.date">{{ longDate(show.date) }}</time>
-            <span>at {{ venue(show) }}</span>
-          </h2>
-          <p>
-            Our next show is {{ countdown(show.date).toLowerCase() }}.
-            @if (address(show); as addr) {
-              <span class="address">{{ addr }}</span>
-            }
-          </p>
-        </div>
-        <div class="actions">
-          @if (hasTickets(show)) {
-            <a class="chef-btn tix" [href]="ticketHref(show)" target="_blank" rel="noopener">Get tickets</a>
-          } @else if (show.atDoor) {
-            <span class="door">Tickets at the door</span>
-          }
-          <button type="button" class="cal" (click)="addToCalendar(show)">Add to calendar</button>
-        </div>
+        <h2 class="big">
+          <span class="sr-only">Next show: </span><time [attr.datetime]="show.date">{{ longDate(show.date) }}</time>
+        </h2>
       } @else if (next() === null) {
-        <div class="billing">
-          <h2>New dates soon</h2>
-          <p>We post shows on Instagram as they’re booked.</p>
-        </div>
-        <div class="actions">
-          <a class="chef-btn tix" [href]="instagramUrl" target="_blank" rel="noopener">Follow &#64;bandcalledchef</a>
-        </div>
+        <h2 class="big">New dates soon</h2>
       }
+    </div>
+    <div class="stripe orange">
+      <div class="row venue-row">
+        @if (next(); as show) {
+          <p class="big">{{ venue(show) }}</p>
+          @if (address(show); as addr) {
+            <p>{{ addr }}</p>
+          }
+        } @else if (next() === null) {
+          <p>We post shows on Instagram as they’re booked.</p>
+        }
+      </div>
+      <div class="stripe mustard">
+        <div class="row">
+          @if (next(); as show) {
+            @if (hasTickets(show)) {
+              <a class="big" [href]="ticketHref(show)" target="_blank" rel="noopener">Get tickets</a>
+            } @else {
+              <p class="big">{{ show.atDoor ? 'Tickets at the door' : 'Tickets soon' }}</p>
+            }
+            <button type="button" class="cal" (click)="addToCalendar(show)">Add to calendar</button>
+          } @else if (next() === null) {
+            <a class="big" [href]="instagramUrl" target="_blank" rel="noopener">Follow on Instagram</a>
+          }
+        </div>
+      </div>
     </div>
   </div>
 </section>

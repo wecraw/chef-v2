@@ -98,101 +98,107 @@
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 1.05rem;
-  box-shadow: 0 12px 36px -10px rgba(255, 130, 0, 0.7);
+  /* Cream, to stay apart from the orange stripe below; orange once playing */
+  background: var(--chef-cream);
+  border-color: var(--chef-cream);
   svg {
     fill: currentColor;
   }
   &.on {
-    background: var(--chef-cream);
-    border-color: var(--chef-cream);
+    background: var(--chef-orange);
+    border-color: var(--chef-orange);
   }
 }
 
 /*
- * NEXT SHOW: the strip along the foot of a gig poster. One flat ink colour,
- * edge to edge, with the date and venue in condensed black type.
+ * NEXT SHOW: the three racing stripes carrying the date, venue and tickets,
+ * then bending down together at the right edge. Each stripe is nested in the
+ * one before, inset by one bend width, so the corners stay concentric.
  */
 .next-show {
+  --row: 4.25rem; /* stripe height */
+  --bend: 4.25rem; /* stripe width once it turns down */
+  --left: max(7rem, calc(50vw - 30rem)); /* clears the social rail */
+  --right: max(10rem, calc(50vw - 30rem)); /* text edge, clear of the bends */
   position: relative;
   z-index: 1;
-  background: var(--chef-mustard);
   color: var(--chef-ink);
-}
-.next-show-inner {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.5rem 3rem;
-  max-width: 960px;
-  min-height: 9.6rem;
-  margin: 0 auto;
-  padding: 1.5rem 2rem 1.6rem;
-  box-sizing: content-box;
+  font-weight: 700;
 
-  &.empty {
-    align-items: center;
-  }
-}
-
-.billing {
-  min-width: 0;
-
+  p,
   h2 {
     margin: 0;
+  }
+  .big {
     font-family: var(--font-text);
-    font-size: clamp(2.5rem, 1.7rem + 3.4vw, 3.9rem);
+    font-size: clamp(2.5rem, 1.7rem + 3.4vw, 3.6rem);
     font-weight: 900;
     font-stretch: 66%;
-    line-height: 0.95;
+    line-height: 1;
     letter-spacing: -0.008em;
-    word-spacing: 0.06em;
+    word-spacing: 0.05em;
     text-wrap: balance;
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
   }
-  time,
-  h2 span {
-    display: block;
-  }
-  p {
-    margin: 0.7rem 0 0;
-    font-weight: 600;
-    line-height: 1.4;
-  }
-  .address {
-    white-space: nowrap;
+  a.big {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 0.07em;
+    text-underline-offset: 0.07em;
+    &:hover {
+      text-decoration-thickness: 0.12em;
+    }
+    &:focus-visible {
+      outline: 3px solid var(--chef-ink);
+      outline-offset: 3px;
+    }
   }
 }
 
-.actions {
+.tomato {
+  background: var(--chef-tomato);
+  border-top-right-radius: calc(var(--bend) * 3);
+  > .row {
+    padding-right: calc(var(--bend) * 2);
+  }
+}
+.orange {
+  margin-right: var(--bend);
+  background: var(--chef-orange);
+  border-top-right-radius: calc(var(--bend) * 2);
+  > .row {
+    padding-right: calc(var(--right) - var(--bend));
+  }
+}
+.mustard {
+  margin-right: var(--bend);
+  background: var(--chef-mustard);
+  border-top-right-radius: var(--bend);
+  > .row {
+    padding-right: calc(var(--right) - var(--bend) * 2);
+  }
+}
+
+.row {
   display: flex;
-  flex-shrink: 0;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1.5rem;
-}
-
-.next-show .tix {
-  background: var(--chef-ink);
-  border-color: var(--chef-ink);
-  color: var(--chef-cream);
-  &:hover {
-    background: var(--chef-plum);
-    border-color: var(--chef-plum);
-    box-shadow: none;
-  }
-  &:focus-visible {
-    outline-color: var(--chef-ink);
-  }
+  justify-content: space-between;
+  gap: 0.1rem 2rem;
+  min-height: var(--row);
+  padding-block: 0.3rem;
+  padding-left: var(--left);
+  box-sizing: border-box;
 }
 
 .cal {
-  min-height: 46px;
+  min-height: 44px;
   padding: 0;
   border: none;
   background: none;
   font: inherit;
-  font-weight: 700;
   color: inherit;
+  white-space: nowrap;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
@@ -203,29 +209,6 @@
   &:focus-visible {
     outline: 3px solid var(--chef-ink);
     outline-offset: 3px;
-  }
-}
-
-.door {
-  font-weight: 800;
-}
-
-/* Keep the text clear of the social rail on the left */
-@media (max-width: 1200px) {
-  .next-show-inner {
-    padding-left: 7rem;
-  }
-}
-
-/* No room for a long date beside the buttons: stack them */
-@media (max-width: 1080px) {
-  .next-show-inner,
-  .next-show-inner.empty {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 1.1rem;
-    min-height: 13.6rem;
   }
 }
 
@@ -246,12 +229,43 @@
   .hero-play {
     margin-top: 1.75rem;
   }
-  .next-show-inner {
-    min-height: 12.5rem;
-    padding: 1.5rem 1.25rem 1.4rem;
+  /* Taller stripes than the bend is wide, so the corners are set by hand */
+  .next-show {
+    --row: 4.1rem;
+    --bend: 1rem;
+    --left: 1.25rem;
+    .big {
+      font-size: clamp(2.1rem, 10.4vw, 2.6rem);
+    }
   }
-  .address {
-    display: block;
+  .tomato {
+    border-top-right-radius: 5rem;
+    > .row {
+      padding-right: 3.5rem;
+    }
+  }
+  .orange {
+    border-top-right-radius: 4rem;
+    > .row {
+      padding-right: 1.1rem;
+    }
+  }
+  .mustard {
+    border-top-right-radius: 3rem;
+    > .row {
+      padding-right: 1.1rem;
+    }
+  }
+  .row {
+    column-gap: 1rem;
+    padding-block: 0.75rem;
+  }
+  .venue-row {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 5.6rem;
   }
 }
 
