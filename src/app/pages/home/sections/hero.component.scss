@@ -191,27 +191,6 @@
   box-sizing: border-box;
 }
 
-.cal {
-  min-height: 44px;
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
-  color: inherit;
-  white-space: nowrap;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-  cursor: pointer;
-  &:hover {
-    text-decoration-thickness: 2px;
-  }
-  &:focus-visible {
-    outline: 3px solid var(--chef-ink);
-    outline-offset: 3px;
-  }
-}
-
 @media (max-width: 768px) {
   .hero {
     min-height: 0;

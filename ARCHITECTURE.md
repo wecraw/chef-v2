@@ -43,9 +43,9 @@ main.ts
        │    └─ past shows (venue + date) grouped by year, newest first
        │
        └─ /  → HomeComponent (pages/home/: header, social rail, JSON-LD)
-            ├─ sections/hero      ← logo, "Try a sample" play button, next-show guest check, weather
+            ├─ sections/hero      ← logo, "Try a sample" play button, next show on the racing stripes, weather
             ├─ sections/music     ← newest single + all-songs grid
-            ├─ sections/live      ← upcoming shows, Add to calendar, admin editor
+            ├─ sections/live      ← upcoming shows, admin editor
             ├─ sections/kitchen   ← bio + backronym machine
             └─ sections/contact   ← booking, social links, admin lock
 ```
@@ -66,9 +66,7 @@ All are standalone (`standalone: true`) and imported directly where used.
   formatting. Reactive state is exposed as observables consumed with the
   `async` pipe: `user$`, `isAdmin$`, `shows$`.
 - **Design tokens** live in [styles.scss](src/styles.scss): palette, fonts
-  (Archivo Black for display, self-hosted Archivo variable `.woff` for text,
-  self-hosted Caveat `.woff` as `--font-pen` for handwriting in the
-  Live section's reservation book),
+  (Archivo Black for display, self-hosted Archivo variable `.woff` for text),
   a five-step type scale and the shared `.chef-btn`, `.chef-card`,
   `.section-strip` and `.block-*` classes. Components use the custom
   properties rather than hex values.

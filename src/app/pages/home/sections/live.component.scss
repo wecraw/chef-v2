@@ -2,252 +2,106 @@
   display: block;
 }
 
+/* Flat mustard, no grain, so it runs on from the strip's bottom stripe */
+.color-block {
+  color: var(--chef-ink);
+  &::after {
+    display: none;
+  }
+}
+
 .shows {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  max-width: 760px;
+  align-items: flex-start;
+  gap: 2.5rem;
+  max-width: 960px;
   margin: 0 auto;
-  color: var(--chef-white);
-}
+  font-weight: 700;
 
-/*
- * The reservation book: a ruled ledger page with printed column headings
- * and a red margin line. Bookings are written in blue pen; the spare ruled lines below are the open page.
- */
-.book {
-  --row: 2.75rem;
-  --date-col: 6.75rem;
-  --rule: rgba(58, 96, 160, 0.32);
-  --margin-line: #d4563f;
-  --pen: #233a8c;
-  position: relative;
-  padding: 1.6rem 2rem 1.25rem;
-  color: var(--chef-ink);
-  background: linear-gradient(175deg, #fbf6e9, #f3ead4 60%, #ebe0c5);
-  border-radius: 2px 6px 6px 2px;
-  /* Shade toward the spine on the left */
-  box-shadow:
-    inset 16px 0 20px -14px rgba(60, 40, 20, 0.35),
-    0 30px 40px -22px rgba(0, 0, 0, 0.75),
-    0 2px 3px rgba(0, 0, 0, 0.25);
-}
-
-/* Bookmark ribbon hanging out of the bottom */
-.ribbon {
-  position: absolute;
-  right: 2.25rem;
-  top: calc(100% - 2.5rem);
-  width: 20px;
-  height: 4.25rem;
-  background: linear-gradient(90deg, #c8321f, var(--chef-tomato) 50%, #c8321f);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
-}
-
-.book-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  flex-wrap: wrap;
-  padding-bottom: 0.55rem;
-  p {
+  p,
+  h3 {
     margin: 0;
   }
 }
-.book-title {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+
+/* Same condensed black type as the next show in the hero */
+.big {
+  font-family: var(--font-text);
+  font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.4rem);
+  font-weight: 900;
+  font-stretch: 66%;
   line-height: 1;
+  letter-spacing: -0.008em;
+  word-spacing: 0.05em;
 }
-.book-meta {
-  font-size: 0.6875rem;
-  font-weight: 800;
-  font-stretch: 118%;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: #5d5a6b;
+a.big {
+  color: inherit;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.07em;
+  &:hover {
+    text-decoration-thickness: 0.12em;
+  }
 }
-
-/* Printed column headings */
-.cols {
-  display: grid;
-  grid-template-columns: var(--date-col) minmax(0, 1fr);
-  border-top: 2px solid var(--chef-ink);
-  border-bottom: 1px solid var(--chef-ink);
-  span {
-    padding: 0.3rem 0 0.25rem;
-    font-size: 0.625rem;
-    font-weight: 800;
-    font-stretch: 118%;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: #5d5a6b;
-  }
-  span:first-child {
-    border-right: 2px solid var(--margin-line);
-  }
-  span + span {
-    padding-left: 1rem;
-  }
+a.big:focus-visible,
+.past-shows-link:focus-visible {
+  outline: 3px solid var(--chef-ink);
+  outline-offset: 3px;
 }
 
+/* Date, venue and tickets line up in columns down the whole list */
 .show-list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1.9rem 2.5rem;
+  width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-
-/* One booking: one ruled row */
 .show-item {
   display: grid;
-  grid-template-columns: var(--date-col) minmax(0, 1fr) auto;
-  align-items: stretch;
-  min-height: calc(var(--row) * 2);
-  border-bottom: 1px solid var(--rule);
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
 }
-
-.show-date {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-right: 0.75rem;
-  border-right: 2px solid var(--margin-line);
-  font-family: var(--font-pen);
-  font-size: 1.7rem;
-  line-height: 1.05;
-  color: var(--pen);
-  span:first-child {
-    font-size: 1.2rem;
-    color: #b8361c;
-  }
-}
-
 .show-info {
-  align-self: center;
   min-width: 0;
-  padding: 0.6rem 1rem;
+  h3 {
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
   p {
-    margin: 0;
+    margin-top: 0.3rem;
   }
 }
-.show-name {
-  font-family: var(--font-pen);
-  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
-  line-height: 1;
-  color: var(--pen);
-  overflow-wrap: anywhere;
-}
-.show-desc {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.1rem 0.75rem;
-  margin-top: 0.3rem !important;
-  font-size: var(--step--1);
-  font-weight: 500;
-  color: #4a4658;
-  .soon {
-    font-weight: 800;
-    color: #b8361c;
-  }
-}
-
 .show-actions {
+  text-align: right;
+}
+.admin-actions {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   justify-content: flex-end;
-  gap: 0 1.1rem;
-}
-
-.tix,
-.cal {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
-  font-size: var(--step--1);
-  font-weight: 800;
-  font-stretch: 112%;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--chef-ink);
-  text-decoration: underline;
-  text-decoration-color: var(--chef-orange);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-  cursor: pointer;
-  &:hover {
-    color: #b8361c;
-  }
-  &:focus-visible {
-    outline: 3px solid var(--chef-orange);
-    outline-offset: 3px;
-  }
-}
-/* Tickets is the one that matters: heavier underline, tomato */
-.tix {
-  color: #b8361c;
-  text-decoration-thickness: 3px;
-  &:hover {
-    color: var(--chef-ink);
-  }
-}
-
-.quiet {
-  font-family: var(--font-pen);
-  font-size: 1.2rem;
-  color: var(--pen);
+  gap: 0.5rem;
+  margin-top: 0.75rem;
 }
 
 .no-shows {
-  display: flex;
-  align-items: center;
-  min-height: calc(var(--row) * 2);
-  padding-left: calc(var(--date-col) + 1rem);
-  border-bottom: 1px solid var(--rule);
-  font-family: var(--font-pen);
-  font-size: 1.5rem;
-  color: var(--pen);
-  background: linear-gradient(
-      to right,
-      transparent calc(var(--date-col) - 2px),
-      var(--margin-line) calc(var(--date-col) - 2px) var(--date-col),
-      transparent 0
-    );
-}
-
-/* Spare ruled lines: the margin line carries on, the rows stay empty */
-.spare {
-  height: calc(var(--row) * 3);
-  background:
-    linear-gradient(
-      to right,
-      transparent calc(var(--date-col) - 2px),
-      var(--margin-line) calc(var(--date-col) - 2px) var(--date-col),
-      transparent 0
-    ),
-    repeating-linear-gradient(to bottom, transparent 0 calc(var(--row) - 1px), var(--rule) calc(var(--row) - 1px) var(--row));
+  grid-column: 1 / -1;
+  p + p {
+    margin-top: 0.4rem;
+  }
 }
 
 .past-shows-link {
-  display: inline-block;
-  margin-top: 0.9rem;
-  font-size: var(--step--1);
-  font-weight: 800;
-  font-stretch: 112%;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--chef-ink);
-  &:hover,
-  &:focus-visible {
-    color: #b8361c;
+  padding-block: 0.6rem;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  &:hover {
+    text-decoration-thickness: 2px;
   }
 }
 
@@ -320,7 +174,10 @@
   padding: 2.25rem 1rem 1rem;
   border: 2px dashed var(--chef-mustard);
   border-radius: var(--radius-lg);
-  background: rgba(242, 179, 61, 0.06);
+  background: var(--chef-ink);
+  color: var(--chef-white);
+  width: 100%;
+  box-sizing: border-box;
 
   > .admin-tag {
     position: absolute;
@@ -475,37 +332,37 @@
   }
 }
 
+/* Keep the text clear of the social rail on the left */
+@media (min-width: 769px) and (max-width: 1200px) {
+  .color-block {
+    padding-left: 7rem;
+  }
+  .show-list {
+    column-gap: 1.75rem;
+  }
+  .big {
+    font-size: clamp(2.1rem, 0.4rem + 3.6vw, 3.1rem);
+  }
+}
+
+/* One show per block: date, venue, then tickets */
 @media (max-width: 768px) {
-  .book {
-    --date-col: 4.25rem;
-    padding: 1.25rem 1rem 1rem 1.15rem;
+  .shows {
+    gap: 1.75rem;
   }
-  .show-date {
-    padding-right: 0.5rem;
-    font-size: 1.45rem;
-    span:first-child {
-      font-size: 1.05rem;
-    }
+  .show-list {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2.5rem;
   }
-  .show-info {
-    padding: 0.6rem 0 0.25rem 0.75rem;
-  }
-  .cols span + span {
-    padding-left: 0.75rem;
-  }
-  /* Actions drop under the venue, still right of the margin line */
   .show-item {
-    grid-template-columns: var(--date-col) minmax(0, 1fr);
-  }
-  .show-date {
-    grid-row: span 2;
+    row-gap: 0.15rem;
   }
   .show-actions {
-    justify-content: flex-start;
-    padding: 0 0 0.35rem 0.75rem;
+    margin-top: 0.6rem;
+    text-align: left;
   }
-  .spare {
-    height: calc(var(--row) * 2);
+  .admin-actions {
+    justify-content: flex-start;
   }
   .admin-btn {
     padding: 0.7rem 0.75rem;
