@@ -2,83 +2,59 @@
   display: block;
 }
 
-/* Flat mustard, no grain, so it runs on from the strip's bottom stripe */
-.color-block {
-  color: var(--chef-ink);
-  &::after {
-    display: none;
-  }
-}
-
 .shows {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2.5rem;
+  gap: 2rem;
   max-width: 960px;
   margin: 0 auto;
-  font-weight: 700;
+  color: var(--chef-cream);
 
   p,
   h3 {
     margin: 0;
   }
-}
-
-/* Same condensed black type as the next show in the hero */
-.big {
-  font-family: var(--font-text);
-  font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.4rem);
-  font-weight: 900;
-  font-stretch: 66%;
-  line-height: 1;
-  letter-spacing: -0.008em;
-  word-spacing: 0.05em;
-}
-a.big {
-  color: inherit;
-  white-space: nowrap;
-  text-decoration: underline;
-  text-decoration-thickness: 0.07em;
-  text-underline-offset: 0.07em;
-  &:hover {
-    text-decoration-thickness: 0.12em;
+  h3 {
+    margin: 0.15rem 0 0.25rem;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.6rem;
+    line-height: 1.1;
+    text-transform: uppercase;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 }
-a.big:focus-visible,
-.past-shows-link:focus-visible {
-  outline: 3px solid var(--chef-ink);
-  outline-offset: 3px;
-}
 
-/* Date, venue and tickets line up in columns down the whole list */
 .show-list {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 1.9rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
   width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .show-item {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: baseline;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
 }
 .show-info {
   min-width: 0;
-  h3 {
-    text-wrap: balance;
-    overflow-wrap: anywhere;
-  }
-  p {
-    margin-top: 0.3rem;
+  time {
+    font-weight: 700;
+    color: var(--chef-mustard);
   }
 }
 .show-actions {
+  flex-shrink: 0;
   text-align: right;
+  > p {
+    font-weight: 700;
+  }
 }
 .admin-actions {
   display: flex;
@@ -87,21 +63,28 @@ a.big:focus-visible,
   margin-top: 0.75rem;
 }
 
+/* A lone show, or none, gets headline size */
+.show-item:only-child,
 .no-shows {
-  grid-column: 1 / -1;
-  p + p {
-    margin-top: 0.4rem;
+  h3 {
+    margin: 0.35rem 0 0.6rem;
+    font-size: clamp(2.2rem, 1.4rem + 2.6vw, 3.4rem);
   }
 }
 
 .past-shows-link {
   padding-block: 0.6rem;
+  font-weight: 700;
   color: inherit;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
   &:hover {
     text-decoration-thickness: 2px;
+  }
+  &:focus-visible {
+    outline: 3px solid var(--chef-orange);
+    outline-offset: 3px;
   }
 }
 
@@ -174,7 +157,7 @@ a.big:focus-visible,
   padding: 2.25rem 1rem 1rem;
   border: 2px dashed var(--chef-mustard);
   border-radius: var(--radius-lg);
-  background: var(--chef-ink);
+  background: rgba(242, 179, 61, 0.06);
   color: var(--chef-white);
   width: 100%;
   box-sizing: border-box;
@@ -337,39 +320,32 @@ a.big:focus-visible,
   .color-block {
     padding-left: 7rem;
   }
-  .show-list {
-    column-gap: 1.75rem;
-  }
-  .big {
-    font-size: clamp(2.1rem, 0.4rem + 3.6vw, 3.1rem);
-  }
 }
 
-/* One show per block: date, venue, then tickets */
 @media (max-width: 768px) {
-  .shows {
-    gap: 1.75rem;
-  }
-  .show-list {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 2.5rem;
-  }
-  .show-item {
-    row-gap: 0.15rem;
-  }
-  .show-actions {
-    margin-top: 0.6rem;
-    text-align: left;
-  }
-  .admin-actions {
-    justify-content: flex-start;
-  }
   .admin-btn {
     padding: 0.7rem 0.75rem;
   }
 }
 
+/* Tickets drop under the venue */
 @media (max-width: 576px) {
+  .shows {
+    gap: 1.5rem;
+  }
+  .show-list {
+    gap: 2.25rem;
+  }
+  .show-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .show-actions {
+    text-align: left;
+  }
+  .admin-actions {
+    justify-content: flex-start;
+  }
   .editor-overlay {
     padding: 0.75rem;
     align-items: flex-start;

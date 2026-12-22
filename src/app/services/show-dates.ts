@@ -8,8 +8,3 @@ function localDate(iso: string): Date {
 export function longDate(iso: string): string {
   return localDate(iso).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 }
-
-/** "Fri, Jan 8" */
-export function shortDate(iso: string): string {
-  return localDate(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-}

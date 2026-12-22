@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { AuthService } from '../../../services/auth.service';
-import { shortDate } from '../../../services/show-dates';
+import { longDate } from '../../../services/show-dates';
 import { Show, ShowsService, formatShowDate, isPastShow } from '../../../services/shows.service';
 import { shortAddress, venueAddress, venueLabel } from '../../../services/venues';
 
@@ -33,7 +33,7 @@ export class LiveSectionComponent {
   /** Every show, past and upcoming; used to reuse venue addresses. */
   private readonly allShows = toSignal(this.showsService.shows$, { initialValue: [] as Show[] });
 
-  readonly shortDate = shortDate;
+  readonly longDate = longDate;
   readonly shortAddress = shortAddress;
   readonly venueLabel = venueLabel;
   readonly formatShowDate = formatShowDate;

@@ -3,16 +3,14 @@
     <h2 id="live-heading">Live</h2>
   </div>
 
-  <!-- The strip's mustard stripe opens out into the section; dates are listed
-       on it the way a tour poster lists them. -->
-  <div class="color-block block-mustard">
+  <div class="color-block block-ink">
     <div class="shows">
       <ol class="show-list">
         @for (show of shows$ | async; track show.id) {
           <li class="show-item">
-            <time class="big" [attr.datetime]="show.date">{{ shortDate(show.date) }}</time>
             <div class="show-info">
-              <h3 class="big">{{ venueLabel(show.name) }}</h3>
+              <time [attr.datetime]="show.date">{{ longDate(show.date) }}</time>
+              <h3>{{ venueLabel(show.name) }}</h3>
               @if (address(show); as addr) {
                 <p>{{ shortAddress(addr) }}</p>
               }
@@ -20,7 +18,7 @@
             <div class="show-actions">
               @if (hasTickets(show)) {
                 <a
-                  class="big"
+                  class="chef-btn"
                   [href]="normalizeUrl(show.ticketUrl)"
                   target="_blank"
                   rel="noopener"
@@ -42,7 +40,7 @@
           </li>
         } @empty {
           <li class="no-shows">
-            <p class="big">New dates soon</p>
+            <h3>New dates soon</h3>
             <p>We post shows on Instagram as they’re booked.</p>
           </li>
         }
