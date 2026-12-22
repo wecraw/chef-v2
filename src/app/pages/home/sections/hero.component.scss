@@ -7,12 +7,9 @@
 .hero {
   position: relative;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
   min-height: 100vh;
   min-height: 100svh;
-  padding: 6rem 1.5rem 3.5rem;
-  box-sizing: border-box;
   isolation: isolate;
   // The logo's extra spectrum bars can reach past the edges on small screens.
   overflow: hidden;
@@ -82,9 +79,11 @@
   position: relative;
   z-index: 1;
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: center;
-  width: 100%;
+  justify-content: center;
+  padding: 6rem 1.5rem 3.5rem;
 }
 
 .hero-logo {
@@ -99,156 +98,97 @@
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 1.05rem;
-  box-shadow: 0 12px 36px -10px rgba(255, 130, 0, 0.7);
+  /* Cream, to stay apart from the orange stripe below; orange once playing */
+  background: var(--chef-cream);
+  border-color: var(--chef-cream);
   svg {
     fill: currentColor;
   }
   &.on {
-    background: var(--chef-cream);
-    border-color: var(--chef-cream);
+    background: var(--chef-orange);
+    border-color: var(--chef-orange);
   }
 }
 
 /*
- * NEXT SHOW: a diner guest check, torn off the pad. Pale green stock with
- * printed green rules and a red serial; the order is written in blue pen.
+ * NEXT SHOW: the three racing stripes carrying the date, venue and tickets,
+ * then bending down together at the right edge. Each stripe is nested in the
+ * one before, inset by one bend width, so the corners stay concentric.
  */
-.check {
-  --stock: #eef2e0;
-  --print: #2f6a4c;
-  --rule: rgba(47, 106, 76, 0.38);
-  --serial: #c8321f;
-  --pen: #233a8c;
+.next-show {
+  --row: 4.25rem; /* stripe height */
+  --bend: 4.25rem; /* stripe width once it turns down */
+  --left: max(7rem, calc(50vw - 30rem)); /* clears the social rail */
+  --right: max(10rem, calc(50vw - 30rem)); /* text edge, clear of the bends */
   position: relative;
-  margin-top: 2.75rem;
-  width: min(430px, 100%);
-  padding: 1.3rem 1.4rem 0.2rem;
-  box-sizing: border-box;
-  text-align: left;
-  color: var(--print);
-  background: linear-gradient(170deg, #f6f8ec, var(--stock) 55%, #e4ead3);
-  rotate: -2.5deg;
-  filter: drop-shadow(0 24px 26px rgba(0, 0, 0, 0.5)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
-  /* Torn off the pad: a perforated top edge */
-  -webkit-mask: radial-gradient(circle 4px at 50% 0, transparent 97%, #000) top / 12px 100% repeat-x;
-  mask: radial-gradient(circle 4px at 50% 0, transparent 97%, #000) top / 12px 100% repeat-x;
-  transition: rotate 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3), translate 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  z-index: 1;
+  color: var(--chef-ink);
+  font-weight: 700;
 
-  &:hover {
-    rotate: 0deg;
-    translate: 0 -3px;
+  p,
+  h2 {
+    margin: 0;
   }
-  &.loading {
-    opacity: 0.55;
-  }
-}
-
-.check-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin: 0 0 0.2rem;
-  padding-bottom: 0.45rem;
-  border-bottom: 2px solid var(--print);
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  line-height: 1;
-}
-/* Serial printed in red, like the numbering on a real pad */
-.check-no {
-  font-family: var(--font-text);
-  font-size: 0.8125rem;
-  font-weight: 800;
-  font-stretch: 112%;
-  letter-spacing: 0.08em;
-  color: var(--serial);
-}
-
-/* Ruled order lines, with the red quantity column */
-.line {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.6rem;
-  margin: 0;
-  min-height: 2.35rem;
-  border-bottom: 1px solid var(--rule);
-
-  .qty {
-    flex: 0 0 1.9rem;
-    align-self: stretch;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    padding-bottom: 0.1rem;
-    border-right: 1.5px solid rgba(200, 50, 31, 0.55);
-    font-family: var(--font-pen);
-    font-size: 1.5rem;
+  .big {
+    font-family: var(--font-text);
+    font-size: clamp(2.5rem, 1.7rem + 3.4vw, 3.6rem);
+    font-weight: 900;
+    font-stretch: 66%;
     line-height: 1;
-    color: var(--pen);
-  }
-  .item {
-    flex: 1;
-    min-width: 0;
-    padding-bottom: 0.15rem;
-    font-family: var(--font-pen);
-    font-size: 1.45rem;
-    line-height: 1.05;
-    color: var(--pen);
+    letter-spacing: -0.008em;
+    word-spacing: 0.05em;
+    text-wrap: balance;
     overflow-wrap: anywhere;
   }
-  .venue {
-    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.2rem);
+  a.big {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 0.07em;
+    text-underline-offset: 0.07em;
+    &:hover {
+      text-decoration-thickness: 0.12em;
+    }
+    &:focus-visible {
+      outline: 3px solid var(--chef-ink);
+      outline-offset: 3px;
+    }
   }
 }
 
-/* Countdown circled in red pen */
-.circled {
-  align-self: center;
-  margin: 0.3rem 0.2rem 0.3rem 0;
-  padding: 0.05rem 0.6rem 0.1rem;
-  border: 2px solid var(--serial);
-  border-radius: 48% 52% 45% 55% / 60% 50% 50% 40%;
-  font-family: var(--font-pen);
-  font-size: 1.35rem;
-  line-height: 1.1;
-  color: var(--serial);
-  rotate: -3deg;
-  white-space: nowrap;
+.tomato {
+  background: var(--chef-tomato);
+  border-top-right-radius: calc(var(--bend) * 3);
+  > .row {
+    padding-right: calc(var(--bend) * 2);
+  }
+}
+.orange {
+  margin-right: var(--bend);
+  background: var(--chef-orange);
+  border-top-right-radius: calc(var(--bend) * 2);
+  > .row {
+    padding-right: calc(var(--right) - var(--bend));
+  }
+}
+.mustard {
+  margin-right: var(--bend);
+  background: var(--chef-mustard);
+  border-top-right-radius: var(--bend);
+  > .row {
+    padding-right: calc(var(--right) - var(--bend) * 2);
+  }
 }
 
-.actions {
+.row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem 1.1rem;
-  padding: 1rem 0 1.05rem;
-}
-
-/* Ink pill: the one loud action on the check */
-.tix {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0.5rem 1.3rem;
+  justify-content: space-between;
+  gap: 0.1rem 2rem;
+  min-height: var(--row);
+  padding-block: 0.3rem;
+  padding-left: var(--left);
   box-sizing: border-box;
-  border-radius: var(--radius-pill);
-  background: var(--chef-ink);
-  color: var(--chef-cream);
-  font-weight: 800;
-  font-stretch: 112%;
-  letter-spacing: 0.02em;
-  transition: background-color 0.2s, color 0.2s, transform 0.2s;
-  &:hover {
-    background: var(--chef-orange);
-    color: var(--chef-black);
-    transform: translateY(-1px);
-  }
-  &:focus-visible {
-    outline: 3px solid var(--chef-orange);
-    outline-offset: 3px;
-  }
 }
 
 .cal {
@@ -257,31 +197,26 @@
   border: none;
   background: none;
   font: inherit;
-  font-weight: 800;
-  font-stretch: 108%;
-  color: var(--print);
+  color: inherit;
+  white-space: nowrap;
   text-decoration: underline;
-  text-decoration-color: var(--chef-orange);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
   cursor: pointer;
   &:hover {
-    color: var(--serial);
+    text-decoration-thickness: 2px;
   }
   &:focus-visible {
-    outline: 3px solid var(--chef-orange);
+    outline: 3px solid var(--chef-ink);
     outline-offset: 3px;
   }
-}
-
-.door {
-  font-weight: 800;
-  font-stretch: 110%;
 }
 
 @media (max-width: 768px) {
   .hero {
     min-height: 0;
+  }
+  .hero-content {
     padding: 5.25rem 1.25rem 3rem;
   }
   .hero-weather {
@@ -294,18 +229,48 @@
   .hero-play {
     margin-top: 1.75rem;
   }
-  .check {
-    margin-top: 2rem;
-    padding: 1.15rem 1rem 0;
-    rotate: -1.5deg;
+  /* Taller stripes than the bend is wide, so the corners are set by hand */
+  .next-show {
+    --row: 4.1rem;
+    --bend: 1rem;
+    --left: 1.25rem;
+    .big {
+      font-size: clamp(2.1rem, 10.4vw, 2.6rem);
+    }
+  }
+  .tomato {
+    border-top-right-radius: 5rem;
+    > .row {
+      padding-right: 3.5rem;
+    }
+  }
+  .orange {
+    border-top-right-radius: 4rem;
+    > .row {
+      padding-right: 1.1rem;
+    }
+  }
+  .mustard {
+    border-top-right-radius: 3rem;
+    > .row {
+      padding-right: 1.1rem;
+    }
+  }
+  .row {
+    column-gap: 1rem;
+    padding-block: 0.75rem;
+  }
+  .venue-row {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 5.6rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sunburst {
     animation: none;
-  }
-  .check {
-    transition: none;
   }
 }
