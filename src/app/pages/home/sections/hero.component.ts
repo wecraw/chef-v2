@@ -4,15 +4,16 @@ import { map } from 'rxjs';
 import { ChefLogoComponent } from '../../../music/chef-logo.component';
 import { PlayerService } from '../../../music/player.service';
 import { FEATURED_TRACK_ID, TRACKS } from '../../../music/tracks';
-import { countdown, downloadShowIcs, marqueeDate } from '../../../services/show-calendar';
+import { countdown, downloadShowIcs, longDate } from '../../../services/show-calendar';
 import { Show, ShowsService, isPastShow } from '../../../services/shows.service';
+import { venueAddress } from '../../../services/venues';
 import { WeatherComponent } from '../../../weather/weather.component';
 
 export const INSTAGRAM_URL = 'https://instagram.com/bandcalledchef';
 
 /**
- * First screen: the logo, the play button and the next show on a marquee
- * card, with Chicago weather in the corner.
+ * First screen: the logo and the play button, with Chicago weather in the
+ * corner and the next show in a poster strip along the bottom.
  */
 @Component({
   selector: 'app-hero-section',
@@ -39,18 +40,7 @@ export class HeroSectionComponent implements AfterViewInit, OnDestroy {
     inject(ShowsService).shows$.pipe(map((shows) => shows.find((s) => !isPastShow(s)) ?? null))
   );
 
-  readonly marqueeDate = marqueeDate;
-
-  /** Check number from the show date: Jan 8 → "0108". */
-  serial(iso: string): string {
-    return iso.slice(5, 10).replace('-', '');
-  }
-
-  /** "FRI JAN 8" */
-  dateLabel(iso: string): string {
-    const d = marqueeDate(iso);
-    return `${d.day} ${d.month} ${d.date}`;
-  }
+  readonly longDate = longDate;
   readonly countdown = countdown;
 
   /**
@@ -85,6 +75,17 @@ export class HeroSectionComponent implements AfterViewInit, OnDestroy {
   ticketHref(show: Show): string {
     const url = show.ticketUrl.trim();
     return /^https?:\/\//i.test(url) ? url : `https://${url}`;
+  }
+
+  /** Venue name with a typographic apostrophe: "Martyrs’". */
+  venue(show: Show): string {
+    return show.name.replace(/'/g, '’');
+  }
+
+  /** Street and city, without the state and zip. '' when unknown. */
+  address(show: Show): string {
+    const full = show.address?.trim() || venueAddress(show.name, this.shows() ?? []);
+    return full.replace(/,\s*[A-Z]{2}(\s+\d{5}(-\d{4})?)?$/, '');
   }
 
   addToCalendar(show: Show) {

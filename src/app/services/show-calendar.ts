@@ -22,6 +22,11 @@ export function marqueeDate(iso: string) {
   };
 }
 
+/** "Friday, January 8" */
+export function longDate(iso: string): string {
+  return localDate(iso).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+}
+
 /** "Tonight", "Tomorrow", "In 20 days". */
 export function countdown(iso: string, today = new Date()): string {
   const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());

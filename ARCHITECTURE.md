@@ -67,8 +67,8 @@ All are standalone (`standalone: true`) and imported directly where used.
   `async` pipe: `user$`, `isAdmin$`, `shows$`.
 - **Design tokens** live in [styles.scss](src/styles.scss): palette, fonts
   (Archivo Black for display, self-hosted Archivo variable `.woff` for text,
-  self-hosted Caveat `.woff` as `--font-pen` for handwriting on the diner
-  pieces: the hero's guest check and the specials board),
+  self-hosted Caveat `.woff` as `--font-pen` for handwriting in the
+  Live section's reservation book),
   a five-step type scale and the shared `.chef-btn`, `.chef-card`,
   `.section-strip` and `.block-*` classes. Components use the custom
   properties rather than hex values.

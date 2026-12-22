@@ -23,35 +23,40 @@
       </svg>
       <span>{{ player.isOn() ? player.current()?.title : 'Try a sample' }}</span>
     </button>
+  </div>
 
-    <!-- Next show, on a diner guest check torn off the pad and filled in
-         by hand. Same size while loading so nothing jumps. -->
-    <div class="check" [class.loading]="next() === undefined" aria-live="polite">
-      <p class="check-head">
-        <span>Next show</span>
-        <span class="check-no">No. {{ next() ? serial(next()!.date) : '0000' }}</span>
-      </p>
+  <!-- Next show: the printed strip along the foot of a gig poster. Keeps its
+       height while loading so nothing jumps. -->
+  <div class="next-show" aria-live="polite">
+    <div class="next-show-inner" [class.empty]="next() === null">
       @if (next(); as show) {
-        <p class="line"><span class="qty">1</span><span class="item venue">Live at {{ show.name }}</span></p>
-        <p class="line">
-          <span class="qty"></span>
-          <span class="item">
-            {{ marqueeDate(show.date).day }}, {{ marqueeDate(show.date).month }} {{ marqueeDate(show.date).date }}
-          </span>
-          <span class="circled">{{ countdown(show.date) }}</span>
-        </p>
+        <div class="billing">
+          <h2>
+            <time [attr.datetime]="show.date">{{ longDate(show.date) }}</time>
+            <span>at {{ venue(show) }}</span>
+          </h2>
+          <p>
+            Our next show is {{ countdown(show.date).toLowerCase() }}.
+            @if (address(show); as addr) {
+              <span class="address">{{ addr }}</span>
+            }
+          </p>
+        </div>
         <div class="actions">
           @if (hasTickets(show)) {
-            <a class="tix" [href]="ticketHref(show)" target="_blank" rel="noopener">Get tickets</a>
+            <a class="chef-btn tix" [href]="ticketHref(show)" target="_blank" rel="noopener">Get tickets</a>
           } @else if (show.atDoor) {
             <span class="door">Tickets at the door</span>
           }
-          <button type="button" class="cal" (click)="addToCalendar(show)">+ Add to calendar</button>
+          <button type="button" class="cal" (click)="addToCalendar(show)">Add to calendar</button>
         </div>
       } @else if (next() === null) {
-        <p class="line"><span class="qty">1</span><span class="item venue">Coming soon</span></p>
+        <div class="billing">
+          <h2>New dates soon</h2>
+          <p>We post shows on Instagram as they’re booked.</p>
+        </div>
         <div class="actions">
-          <a class="tix" [href]="instagramUrl" target="_blank" rel="noopener">Follow &#64;bandcalledchef</a>
+          <a class="chef-btn tix" [href]="instagramUrl" target="_blank" rel="noopener">Follow &#64;bandcalledchef</a>
         </div>
       }
     </div>
